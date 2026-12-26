@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Pune-based UI/UX and graphic designer Aditya Sutar. Explore mobile design, visual identities, social campaigns and packaging.">
+<title>Aditya Sutar · UI/UX & Graphic Designer</title>
+<link rel="icon" href="icons/figma.svg">
+<link rel="stylesheet" href="style.css">
+<script defer src="lenis.min.js"></script>
+<script defer src="portfolio.js"></script>
+<script defer src="motion.js"></script>
+<link rel="stylesheet" href="studio.css">
+<script defer src="studio.js"></script>
+<script defer src="resume.js"></script>
+</head>
+<body>
+<button id="cord" aria-label="Pull to switch theme" title="Pull to switch theme" aria-pressed="false"><span></span><b>☾</b></button>
+<header id="home">
+  <nav><a href="#home">Home</a><a href="#projects">Projects</a><a href="#reels">Picks</a><a href="#posts">Insta</a><a href="#about">About Me</a><a class="pill orange" href="#contact">Contact ↗</a></nav>
+  <h1>Aditya</h1>
+  <div class="intro">Hello, I’m<strong>Aditya Sutar</strong><p>UI/UX & Graphic Designer<br>Based in Pune, India</p></div>
+  <div class="scene" aria-hidden="true">
+    <img class="app-icon ps" src="icons/photoshop.svg" alt="">
+    <img class="app-icon ai" src="icons/illustrator.svg" alt="">
+    <img class="app-icon id-icon" src="icons/indesign.svg" alt="">
+    <img class="portrait" src="hero.png" fetchpriority="high" alt="">
+    <img class="app-icon canva" src="icons/canva.svg" alt="">
+    <img class="app-icon lr" src="icons/lightroom.svg" alt="">
+    <img class="app-icon fg" src="icons/figma.svg" alt="">
+  </div>
+  <button id="play" aria-label="Play 48-second portfolio tour">
+    <svg viewBox="0 0 100 100"><defs><path id="ring" d="M50 50m-39 0a39 39 0 1 1 78 0a39 39 0 1 1 -78 0"/></defs><text><textPath href="#ring" textLength="244">PLAY TOUR ✳ 48 SEC ✳ PLAY TOUR ✳ 48 SEC ✳ </textPath></text></svg><span>▶</span>
+  </button>
+</header>
+<div id="player" hidden><progress max="48" value="0" aria-label="Tour progress"></progress><button id="pause">Pause</button><button id="stop" aria-label="End tour">×</button></div>
+<main>
+  <section id="about">
+    <p>I’m Aditya Sutar, a UI/UX and graphic designer at Quickensol in Pune. My work ranges from rental apps and brand identities to a French-language magazine for UN Women.</p>
+    <div class="about-links"><button class="pill bio">More About Me ↗</button><a href="#interfaces">Figma projects ↗</a><a href="#cv">Experience ↓</a></div>
+  </section>
+  <section id="services"><div class="pin"><h2>What can I<br>help you with?</h2><div class="cards"></div></div></section>
+  <section id="archive"><div class="pin"><h2>Visual<br>Archive</h2></div></section>
+  <section id="tools"><h2>My Creative<br>Toolkit</h2><div class="desk"></div></section>
+  <section id="projects">
+    <h2>Beyond the Visuals</h2>
+    <div class="filters" role="group" aria-label="Choose a collection"></div>
+    <div class="grid"></div>
+    <button id="more" class="pill orange">View All Projects ↗</button>
+  </section>
+  <section id="interfaces">
+    <div class="section-label">01 &nbsp; / &nbsp; UI & UX</div>
+    <h2>Designed in Figma</h2>
+    <div class="designs">
+      <article><button class="case-art facility" data-design="0" aria-label="View BFMS website screens"><span class="laptop"><span><img src="frames/bfms1.webp" alt="BFMS homepage"></span></span></button>
+        <h3>BFMS</h3><p>A facility management website, from the homepage to the company story and workplace services.</p>
+        <div class="case-actions"><button data-design="0">View 5 screens</button><a href="https://www.figma.com/design/YFesYXZT5xFFJFNtHGUoJe/BFMS?node-id=0-1" target="_blank" rel="noopener">Open in Figma ↗</a></div>
+      </article>
+      <article><button class="case-art cargo" data-design="1" aria-label="View Cargo Compare mobile screens">
+        <span class="mobile"><img src="frames/cargo1.webp" alt="Intercity delivery onboarding"></span>
+        <span class="mobile"><img src="frames/cargo2.webp" alt="Choose pickup and drop-off options"></span>
+        <span class="mobile"><img src="frames/cargo3.webp" alt="Orders in transit"></span>
+      </button>
+        <h3>Cargo Compare</h3><p>A mobile booking flow for intercity deliveries, from first launch to tracking an order.</p>
+        <div class="case-actions"><button data-design="1">View 3 screens</button><a href="https://www.figma.com/design/4nAzMJ8phD2KfZyepUwpTw/CARGO-COMPARE?node-id=3750-27239" target="_blank" rel="noopener">Open in Figma ↗</a></div>
+      </article>
+    </div>
+  </section>
+  <section id="reels">
+    <div class="kinetic"><small>ADITYA SUTAR</small><h2>Poster Picks</h2><small>01 — 05</small></div>
+    <div class="fan"></div>
+    <div class="deck-nav"><button aria-label="Previous card">←</button><div><strong aria-live="polite"></strong><small></small></div><button aria-label="Next card">→</button></div>
+  </section>
+  <section id="posts">
+    <div class="section-label">02 &nbsp; / &nbsp; Campaigns</div>
+    <h2>Instagram</h2>
+    <a class="insta" href="https://www.instagram.com/the_art.life__/" target="_blank" rel="noopener"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="6"/><circle cx="12" cy="12" r="4.5"/><circle cx="18" cy="6" r=".5"/></svg>@the_art.life__ ↗</a>
+    <div class="post-tabs filters-row" role="group" aria-label="Filter social posts"></div>
+    <div class="post-wall"></div>
+    <button class="pill orange" id="all-posts"></button>
+  </section>
+  <section id="cv">
+    <div class="section-label">03 &nbsp; / &nbsp; About me</div>
+    <h2>Experience</h2>
+    <div class="roles">
+      <details><summary><time>Nov 2025 – Present</time><strong>Quickensol IT Solutions</strong><span>UI & Graphic Designer</span></summary>
+        <p>I design rental and logistics apps, websites and brand campaigns in Pune. I also designed a French-language magazine for UN Women.</p></details>
+      <details><summary><time>Mar – May 2025</time><strong>Wolfox Services</strong><span>Web Design Intern</span></summary>
+        <p>I worked on responsive page layouts and front-end development in Kolhapur.</p></details>
+      <details><summary><time>Aug 2022 – Oct 2024</time><strong>Karvir Garjna</strong><span>Freelance Graphic Designer</span></summary>
+        <p>I designed social posts and branding for a dhol tasha group in Kolhapur.</p></details>
+    </div>
+    <div class="about-links"><button class="pill bio">More About Me ↗</button><a href="Aditya-Sutar-Resume.pdf" download="Aditya-Sutar-Resume.pdf">Download résumé ↓</a></div>
+  </section>
+  <section id="contact">
+    <h2>Great Things<br>Begin Together.</h2>
+    <p>Have a project or a role in mind?<br>I’d love to hear what you’re working on.</p>
+    <a class="pill" href="mailto:adisutar1901@gmail.com">adisutar1901@gmail.com ↗</a>
+  </section>
+</main>
+<footer>
+  <div class="links">
+    <strong>Aditya Sutar<br>UI/UX & Graphic Design<br>Pune, India</strong>
+    <div><b>Quick links</b><a href="#home">Home</a><a href="#projects">Projects</a><a href="#interfaces">Figma</a><a href="#posts">Posts</a><button class="bio">About Me</button><a href="Aditya-Sutar-Resume.pdf" download="Aditya-Sutar-Resume.pdf">Résumé ↓</a></div>
+    <div><b>Connect with me</b><a href="https://www.instagram.com/the_art.life__/" target="_blank" rel="noopener">Instagram ↗</a><a href="https://www.linkedin.com/in/adityasutar7071/">LinkedIn ↗</a><a href="mailto:adisutar1901@gmail.com">adisutar1901@gmail.com</a></div>
+  </div>
+  <div class="signature" aria-hidden="true">Aditya Sutar</div>
+  <div class="bottom"><a href="#home">Back to top ↑</a><span>© 2026 Aditya Sutar</span><span>All rights reserved</span></div>
+</footer>
+<dialog id="profile-view" data-lenis-prevent aria-label="About Aditya Sutar">
+  <button class="close" aria-label="Close profile">×</button>
+  <div class="cv-body"><aside>
+    <div class="profile"><div><h2>Aditya Sutar</h2>UI/UX & Graphic Designer<br>Video Editor<br>Kharadi, Pune, Maharashtra</div></div>
+    <div class="contact-row"><a href="mailto:adisutar1901@gmail.com">adisutar1901@gmail.com</a><a href="https://www.linkedin.com/in/adityasutar7071/">LinkedIn ↗</a><a class="pill orange" href="Aditya-Sutar-Resume.pdf" download="Aditya-Sutar-Resume.pdf">Download résumé ↓</a></div>
+    </aside><div class="history"><h3>Experience</h3>
+    <h4>Quickensol IT Solutions LLP</h4>
+    <small>UI Designer & Graphic Designer · Full-time · Pune, Maharashtra · Nov 2025 – Present</small>
+    <p>At Quickensol, I design mobile apps and responsive websites in Figma, from user flows and wireframes to interactive prototypes and developer handoff.</p>
+    <dl>
+      <dt>Bhadenama</dt><dd>Mobile screens for managing owners, tenants and rental details.</dd>
+      <dt>Cargo Compare</dt><dd>Interface design for a cargo management app.</dd>
+      <dt>BFMS</dt><dd>Website interface design.</dd>
+      <dt>Fintech app</dt><dd>App screens designed with a Dubai-based team.</dd>
+      <dt>Campaigns</dt><dd>Branding and marketing graphics in Photoshop and Canva for IHIRM, The Global University, BTU University, Ekayan Villa, Vishwaved Farms, Roojh and Resize the Image.</dd>
+      <dt>Identities</dt><dd>Logos and brand identities for Quickenlancer, Pick & Rent and Nexa Window.</dd>
+      <dt>UN Women</dt><dd>My first international magazine project. I designed the French-language layout in Adobe InDesign.</dd>
+    </dl>
+    <p>I use Figma AI, Google Stitch and ChatGPT to explore ideas, layouts and mockups. Adobe Firefly, Generative Fill and Canva Magic Studio help me edit images and create assets.</p>
+    <h4>Wolfox Services Private Limited</h4>
+    <small>Web Designer · Internship · Kolhapur, Maharashtra · Mar – May 2025 · 3 months</small>
+    <p>I worked on front-end layouts and designed responsive pages that adapt to different screens.</p>
+    <h4>Karvir Garjna · Dhol Pathak Team</h4>
+    <small>Graphic Designer · Freelance · Kolhapur, Maharashtra · Aug 2022 – Oct 2024 · 2.3 years</small>
+    <p>I created branding materials and social media posts for the team in Photoshop and Canva.</p>
+    <h3 id="skills">Skills & tools</h3>
+    <dl>
+      <dt>UI/UX</dt><dd>Mobile and website UI, wireframing, prototyping, user flows, responsive design, design systems, Auto Layout and developer handoff.</dd>
+      <dt>Graphic design</dt><dd>Branding, logos, visual identity, magazine and editorial layout, social media graphics, posters, packaging and photo editing.</dd>
+      <dt>Design tools</dt><dd>Figma, FigJam, Photoshop, Adobe InDesign, Canva and Lightroom.</dd>
+      <dt>AI tools</dt><dd>Figma AI, Figma Make, Google Stitch, Uizard, ChatGPT, Claude, Adobe Firefly, Generative Fill, Canva Magic Studio, Midjourney and Leonardo AI.</dd>
+      <dt>Desktop UI</dt><dd>Windows applications and dashboards using C#, .NET and Windows Forms.</dd>
+    </dl>
+    <h3 id="education">Education</h3>
+    <dl><dt>2022 – 2025</dt><dd>Bachelor of Computer Science, Vivekanand College, Shivaji University, Kolhapur</dd><dt>2022</dt><dd>HSC · Gokhale College, Kolhapur</dd><dt>2020</dt><dd>SSC · Adarsh Prashala, Kolhapur</dd></dl>
+  </div></div>
+</dialog>
+<dialog id="fig-view" data-lenis-prevent aria-label="Figma design preview">
+  <button class="close" aria-label="Close preview">×</button>
+  <h3></h3><div id="canvas"><img alt=""></div>
+  <div class="paging"><button aria-label="Previous screen">←</button><span aria-live="polite"></span><button aria-label="Next screen">→</button></div>
+  <a target="_blank" rel="noopener">Open in Figma ↗</a>
+</dialog>
+<dialog id="viewer" data-lenis-prevent aria-label="Project viewer">
+  <button class="close" aria-label="Close gallery">×</button>
+  <h3></h3><div class="frame"><img alt=""></div>
+  <div class="controls"><button aria-label="Previous image">←</button><span></span><button aria-label="Next image">→</button></div>
+  <a target="_blank" rel="noopener"></a>
+</dialog>
+</body>
+</html>
+
+
