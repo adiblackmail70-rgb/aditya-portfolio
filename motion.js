@@ -104,10 +104,30 @@ function layoutArchive(){
   for(const item of layers)item.height=item.el.offsetHeight
   archiveTravel=Math.max(...ends)+H
 }
+// Independent resting centres and launch sides in the toolkit canvas.
+const widePaths=[[11,19,-1],[31,30,-1],[49,12,1],[68,24,1],[89,15,1],[17,56,-1],[45,51,-1],[78,52,1],[11,84,-1],[36,79,-1],[59,87,1],[86,81,1]]
+const phonePaths=[[23,7,-1],[74,12,1],[39,23,-1],[80,31,1],[19,38,-1],[57,45,1],[22,54,-1],[78,60,1],[47,69,-1],[82,78,1],[20,84,-1],[61,93,1]]
+let deskY=0
+function layoutTools(){
+ const desk=$('.desk'), width=desk.clientWidth
+ deskY=desk.getBoundingClientRect().top+scrollY
+ for(const card of toolkit){
+   const [x,y,side]=(W<=740?phonePaths:widePaths)[card.i]
+   const w=card.el.offsetWidth,h=card.el.offsetHeight
+   card.x=x*width/100-w/2
+   card.y=y*desk.clientHeight/100-h/2
+   card.dx=side*Math.min(w*.94,side<0?card.x+w*.16:width-card.x-w*.84)
+   card.dy=h*(card.i%3===0?-.14:.16)
+   card.h=h
+   card.w=w
+   if(reduced.matches)move(card.el,card.x,card.y,card.r*.31)
+ }
+}
 function measure(){
   H=$('#archive .pin').offsetHeight||innerHeight
   W=document.documentElement.clientWidth
   heights()
+  layoutTools()
   if(!reduced.matches) layoutArchive()
   draw()
 }
@@ -153,15 +173,33 @@ function draw(){
     if(t<=0||t>=1)return
     move(el,Math.sin(t*Math.PI*1.3+i)*W*.012,mid-height/2,folder?mix(-24,24,t)*(i%2?-1:1):0)
   })
-  // Travel together while each card rocks inside its own space.
-  const glide=phase(toolsTop,1,-metrics.tools.h/H)
-  if(glide>0&&glide<1){
-    toolkit.forEach(({el,r,i})=>{
-      const sway=Math.sin(glide*6.28+i*2.4)
-      move(el,sway*el.offsetWidth*.036,(.5-glide)*el.offsetHeight*.42,
-        r*.21+sway*2.2)
-    })
-  }
+  const flights=toolkit.map(({el,x,y:cy,dx,dy,w,h,r,i})=>{
+    const pos=(deskY+cy-y)/H
+    const arrival=ease(phase(pos,1.04,.57))
+    const drift=phase(pos,.57,-.22)
+    const wave=Math.sin(drift*4+i*1.7)
+    const flight=1-arrival
+    const angle=r*.36+flight*r*.82+wave*3
+    const a=Math.abs(angle)*Math.PI/180
+    const size=1-flight*.62
+    el.style.opacity=arrival
+    return {el,w,h,angle,size,limit:1,x:x+dx*flight+wave*w*.045*arrival,
+      y:cy+dy*flight-w*.06*drift,
+      rx:(w*Math.cos(a)+h*Math.sin(a))*size/2,
+      ry:(w*Math.sin(a)+h*Math.cos(a))*size/2}
+  })
+  // Reserve clearance around rotated corners, including the idle bob.
+  flights.forEach((a,i)=>{
+    for(let j=0;j<i;j++){
+      const b=flights[j]
+      const gap=8+.025*(a.h+b.h)
+      const clearance=Math.max((Math.abs(a.x-b.x)-6)/(a.rx+b.rx),
+        (Math.abs(a.y-b.y)-gap)/(a.ry+b.ry))
+      a.limit=Math.min(a.limit,clearance)
+      b.limit=Math.min(b.limit,clearance)
+    }
+  })
+  for(const a of flights)move(a.el,a.x,a.y,a.angle,a.size*Math.max(0,a.limit))
   const p=top('projects')
   move($('#projects h2'),0,18*ease(phase(p,.4,1)))
   $('.grid').style.translate='0 '+(1-ease(phase(p,.78,.22)))*.14*H+'px'
