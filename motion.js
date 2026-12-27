@@ -41,15 +41,15 @@ const layers=[
   $('#archive .pin').append(el)
   return {el,start,duration,folder,i}
 })
-const figma='<svg viewBox="0 0 60 90"><path fill="#f24e1e" d="M30 0H15a15 15 0 000 30h15Z"/><path fill="#ff7262" d="M30 0h15a15 15 0 010 30H30Z"/><path fill="#a259ff" d="M30 30H15a15 15 0 000 30h15Z"/><circle cx="45" cy="45" r="15" fill="#1abcfe"/><path fill="#0acf83" d="M30 60H15a15 15 0 1015 15Z"/></svg>'
+const marks=['canva','figma','illustrator','indesign','photoshop','figjam','lightroom','adobefirefly-color','stitch','claude-ai-icon','uizard','openai']
 const toolkit=[
  ['Canva','linear-gradient(145deg,#04e5d3,#008eff,#a201ed)','white',4,25,29],
  ['Figma','white','black',23,32,-34],
- ['Ai','#360810','#ff9d00',42,18,-26],
- ['Id','#510026','#ff397c',60,30,17],
- ['Ps','#001e36','#35b7ff',79,22,-12],
+ ['Illustrator','#360810','#ff9d00',42,18,-26],
+ ['InDesign','#510026','#ff397c',60,30,17],
+ ['Photoshop','#001e36','#35b7ff',79,22,-12],
  ['FigJam','#8546ff','#fff',14,46,-17],
- ['Lr','#001d33','#2bbdff',41,50,16],
+ ['Lightroom','#001d33','#2bbdff',41,50,16],
  ['Firefly','linear-gradient(125deg,#fa2314,#f35da5,#7520fe)','#fff',72,55,-23],
  ['Stitch','#f5f6ff','#2361e6',5,68,22],
  ['Claude','#da7756','white',30,75,-19],
@@ -59,8 +59,8 @@ const toolkit=[
   const el=document.createElement('button')
   el.className='tool'
   el.setAttribute('aria-label',label+' · view skills')
-  el.style.top=y+'%'
-  el.innerHTML='<b class="'+(label.length>5?'small':label.length>2?'word':'')+'" style="background:'+bg+';color:'+fg+'">'+(label==='Figma'?figma:label)+'</b>'
+
+  el.innerHTML='<img src="icons/'+marks[i]+'.svg" alt=""><span>'+label+'</span>'
   el.onclick=()=>resume(true)
   $('.desk').append(el)
   return {el,x,y,r,i}
@@ -107,7 +107,6 @@ function measure(){
   W=document.documentElement.clientWidth
   heights()
   if(!reduced.matches) layoutArchive()
-  for(const t of toolkit)t.el.style.left=(compact.matches?t.x*.86:t.x)+'%'
   draw()
 }
 const palettes=[[247,245,237],[255,255,255],[16,17,32],[255,144,32],[247,245,237]]
@@ -135,7 +134,7 @@ function draw(){
   words.forEach((w,i)=>w.style.opacity=.13+.87*clamp(progress*5-i/words.length*4)*1)
   $('.bio').style.opacity=phase(progress,.4,.85)
   const s=W<=740?0.6:pin('services')
-  move($('#services h2'),0,-H*.35*ease(phase(s,.6,1)))
+  move($('#services h2'),0,-H*.035*ease(phase(s,.6,1)))
   cards.forEach((el,i)=>{
     const t=phase(s,[.12,0,.09,.055][i],.59)
     const lift=ease(phase(s,.62,1))
@@ -152,16 +151,8 @@ function draw(){
     if(t<=0||t>=1)return
     move(el,Math.sin(t*Math.PI*1.3+i)*W*.012,mid-height/2,folder?mix(-24,24,t)*(i%2?-1:1):0)
   })
-  toolkit.forEach(({el,y:percent,r,i})=>{
-    const pos=toolsTop+percent*.01*metrics.tools.h/H
-    const t=phase(pos,1.14,.54)
-    const flight=(1-t)**2
-    const drift=phase(pos,.43,-.35)
-    move(el,(flight*(i%2?-.12:.14)+Math.sin(i+drift*4)*.022)*W,H*(flight*.29-.09*drift+.017*Math.sin(t*7+i)),r+(i%2?-1:1)*(flight*60+drift*21))
-  })
   const p=top('projects')
-  const travel=.96*ease(phase(p,.13,.96))-.25*ease(phase(p,-.04,-.36))
-  move($('#projects h2'),W*travel,0)
+  move($('#projects h2'),0,18*ease(phase(p,.4,1)))
   $('.grid').style.translate='0 '+(1-ease(phase(p,.78,.22)))*.14*H+'px'
   $('#contact').style.color=color([255,137,23],[59,31,12],sunset)
   $('#contact h2').style.translate='0 '+(1-sunset)*.08*H+'px'
@@ -172,8 +163,8 @@ let smooth, tour=null, frame=0
 const queue=()=>{if(!frame)frame=requestAnimationFrame(()=>{frame=0;draw()})}
 function jump(selector){
   measure()
-  if(smooth){smooth.resize();smooth.scrollTo(selector,{duration:1.1,offset:selector==="#home"?0:-82})}
-  else window.scrollTo(0,$(selector).getBoundingClientRect().top+scrollY-82)
+  if(smooth){smooth.resize();smooth.scrollTo(selector,{duration:1.1,offset:selector==="#home"?0:-dock.getBoundingClientRect().bottom-14})}
+  else window.scrollTo(0,$(selector).getBoundingClientRect().top+scrollY-dock.getBoundingClientRect().bottom-14)
 }
 if(!reduced.matches && window.Lenis){
   smooth=new Lenis({autoRaf:true,lerp:.092,smoothWheel:true,anchors:false})
@@ -202,15 +193,15 @@ measure()
 
 // Map the recorded beats to actual section positions, including short mobile screens.
 function timeline(){
-  const {about,services,archive,tools,projects,interfaces,posts,cv,contact}=metrics
+  const {about,services,archive,tools,projects,interfaces,cv,contact}=metrics
   const last=document.documentElement.scrollHeight-innerHeight
   return [[0,0],[1,0],[2,about.y-.16*H],[3.2,about.y-.1*H],
     [3.95,services.y+Math.min(.16*H,services.h*.1)],[5,services.y+Math.max(0,services.h-H)*.6],[6,services.y+Math.max(0,services.h-H)],
     [7,archive.y-(W<=740?.35:.72)*H],[8,archive.y],[21.75,tools.y-H],[22.8,tools.y],
-    [24,tools.y+.19*tools.h],[25.9,projects.y-1.07*H],[27,projects.y-.8*H],[28.2,projects.y-.22*H],
-    [29,projects.y+.02*H],[30.3,interfaces.y-.82*H],
-    [31.6,interfaces.y],[33,interfaces.y+Math.max(0,interfaces.h-H)],
-    [34.4,posts.y],[35.6,posts.y],[37.9,posts.y+Math.max(0,posts.h-H)],
+    [24,tools.y+Math.max(0,tools.h-H)*.5],[25.9,Math.max(tools.y+.16*tools.h,projects.y-.9*H)],[27,Math.max(tools.y+.16*tools.h,projects.y-.7*H)],[28.2,projects.y-.22*H],
+    [29,projects.y-72],[30.3,interfaces.y-.82*H],
+    [31.6,interfaces.y-72],[33,interfaces.y-72],
+    [35.6,interfaces.y+Math.max(0,interfaces.h-H)],[37.9,cv.y-.22*H],
     [38.7,cv.y-.08*H],[40.6,cv.y-.08*H],[42.9,Math.max(cv.y-.08*H,contact.y-.98*H)],
     [44,contact.y-.65*H],[45,contact.y-.03*H],[45.55,contact.y],[47.1,last],[48,last]]
 }
@@ -237,7 +228,7 @@ function tick(now){
 $('#play').onclick=()=>{
   all('.roles details').forEach(row=>row.open=false)
   filter(0)
-  displayPosts("Highlights")
+
   measure()
   smooth?.resize()
   $('#player').hidden=false
@@ -273,13 +264,8 @@ document.addEventListener('focusin',e=>{if(!dock.contains(e.target))closeMenu()}
 document.addEventListener('keydown',e=>{
  if(e.key==='Escape'&&menu.getAttribute('aria-expanded')==='true'){closeMenu();menu.focus()}
 })
-let lastScroll=scrollY
 function updateDock(){
  const y=scrollY
- if(Math.abs(y-lastScroll)>6||y<80){
-   dock.classList.toggle('away',y>100&&y>lastScroll&&menu.getAttribute('aria-expanded')==='false')
-   lastScroll=y
- }
  const current=sections.filter(el=>metrics[el.id]?.y<=y+innerHeight*.32).pop()?.id
  const key=({services:'about',tools:'archive'})[current]||current
  for(const link of routes){
@@ -293,7 +279,7 @@ updateDock()
 
 // Replay when a section returns to the viewport, including newly filtered cards.
 if(!reduced.matches){
- const targets='header h1,.intro,.scene,#play,.about-links,.service,main h2,.section-label,.filters,.filters-row,.cover,.grid>.case-art,.designs article,.insta,.post,.roles details,#cv .about-links,#contact p,#contact a,.links>*,.signature,.bottom'
+ const targets='header h1,.intro,.scene,#play,.about-links,.service,main h2,.section-label,.filters,.filters-row,.cover,.grid>.case-art,.designs article,.tool,.filters button,#more,.case-actions,.roles details,#cv .about-links,#contact p,#contact a,.links>*,.signature,.bottom'
  const running=new WeakMap()
  const arrivals=new IntersectionObserver(entries=>{
    let order=0
@@ -301,9 +287,15 @@ if(!reduced.matches){
      const el=entry.target
      if(!entry.isIntersecting){running.get(el)?.cancel();continue}
      const heading=el.matches('h1,h2,.signature')
-     const start=heading?{clipPath:'inset(0 0 100% 0)',opacity:0}:{opacity:0,scale:'.94',filter:'blur(3px)'}
-     const end=heading?{clipPath:'inset(-12% -12% -12% -12%)',opacity:1}:{opacity:1,scale:'1',filter:'blur(0px)'}
-     running.set(el,el.animate([start,end],{duration:heading?820:650,delay:Math.min(order++,5)*85,easing:'cubic-bezier(.2,.75,.23,1)',fill:'backwards'}))
+     const tile=el.matches('.cover,.tool,.designs article,.grid>.case-art')
+     const side=el.matches(':nth-child(even)')?1:-1
+     const frames=heading?
+       [{clipPath:'inset(0 0 105% 0)',opacity:0,scale:'.91'},{clipPath:'inset(-15% -15% -15% -15%)',opacity:1,scale:'1'}]:
+       tile?[{opacity:0,transform:'perspective(950px) translateY(38px) rotateX(22deg) rotateZ('+side*5+'deg) scale(.86)'},{opacity:1,transform:'perspective(950px) translateY(-4px) rotateX(0deg) scale(1)',offset:.78},{opacity:1,transform:'none'}]:
+       [{opacity:0,scale:'.88',filter:'blur(5px)'},{opacity:1,scale:'1',filter:'blur(0px)'}]
+     const delay=Math.min(order++,5)*90
+     running.set(el,el.animate(frames,{duration:tile?920:760,delay,easing:'cubic-bezier(.22,.74,.26,1)',fill:'backwards'}))
+     if(tile)el.querySelectorAll('img').forEach((img,k)=>img.animate([{opacity:0,translate:(k?-12:12)+'% 18%',scale:'.76'},{opacity:1,translate:'0 0',scale:'1'}],{duration:850,delay:delay+120+k*100,fill:'backwards',easing:'cubic-bezier(.18,.83,.27,1.12)'}))
    }
  },{rootMargin:'0px 0px -3% 0px'})
  const watch=()=>all(targets).forEach(el=>arrivals.observe(el))
@@ -312,5 +304,5 @@ if(!reduced.matches){
    for(const record of records)record.removedNodes.forEach(el=>{if(el.nodeType===1)arrivals.unobserve(el)})
    watch()
  })
- for(const el of all('.grid,.post-wall'))changes.observe(el,{childList:true})
+ for(const el of all('.grid'))changes.observe(el,{childList:true})
 }

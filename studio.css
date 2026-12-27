@@ -21,7 +21,6 @@
 @media(max-width:740px) and (orientation:portrait){header{height:min(100svh,calc(120vw + 150px))}}
 
 #dock{position:fixed;top:calc(14px + env(safe-area-inset-top));left:50%;width:max-content;max-width:94vw;z-index:9;display:flex;gap:10px;padding:6px;align-items:center;font:normal clamp(13px,1.03vw,16px) Body;background:#10111ef5;border:1px solid #ffffff26;box-shadow:0 6px 24px #11122522;transition:translate .32s}
-#dock.away:not(:focus-visible):not(:has(:focus-visible)){translate:-50% calc(-120% - 30px - env(safe-area-inset-top))}
 #dock a,#menu{display:flex;justify-content:center;align-items:center;min-height:44px;padding:0 1em;border-radius:40px;transition:background .25s,color .25s}
 #dock .brand{font:24px Display;letter-spacing:-.08em;padding:0 12px}
 .brand span{color:var(--orange)}
@@ -43,3 +42,35 @@
  #routes a:after{content:'↗';color:var(--orange)}
 }
 @media(prefers-reduced-motion:reduce){#dock,#routes{animation:none!important;transition:none}}
+
+html{scroll-padding-top:calc(92px + env(safe-area-inset-top))}
+#dock{position:fixed;transition:none}
+#home h1{top:max(13%,82px)}
+#tools{height:auto;min-height:96svh;padding:clamp(95px,12svh,145px) 6vw 6vw;background:#10111e}
+#tools h2{font-size:clamp(40px,6.8vw,108px);color:#e9e9f3}
+.desk{position:relative;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:clamp(12px,2vw,34px);max-width:1200px;margin:6svh auto 0}
+.desk .tool{position:relative;width:100%;padding:11% 8% 9%;display:grid;place-items:center;gap:10px;aspect-ratio:auto;border-radius:10%;background:linear-gradient(140deg,#303146,#1c1d2d);border:1px solid #ffffff21;color:white;transition:scale .35s,background .35s}
+.tool img{width:74%;aspect-ratio:1;object-fit:contain;transition:transform .5s}
+.tool span{font:italic clamp(12px,1.2vw,19px) Body}
+.tool:hover img{transform:rotate(-7deg) scale(1.08)}
+.tool:nth-child(12) img{background:white;border-radius:24%;padding:8%}
+.grid button.cover{border-radius:clamp(14px,1.7vw,28px);aspect-ratio:1.64;background:linear-gradient(115deg,color-mix(in srgb,var(--base),black 55%),var(--base) 120%);border:1px solid #ffffff26}
+.grid .cover:before{content:'';position:absolute;inset:-10% -19% -10% 41%;border-radius:50%;background:radial-gradient(circle at 60% 25%,#ffffff70,#ffffff07 68%);border:1px solid #ffffff30}
+.grid .cover strong{font-size:7.4cqw;line-height:1.04;width:45%;text-wrap:balance;overflow-wrap:anywhere;top:48%}
+.grid .cover:is(.project2,.project5,.project6,.project8) strong{font-size:6.5cqw}
+.grid .cover small{font:normal 2.25cqw Body;letter-spacing:.03em}
+.grid .cover span{font:italic 2.55cqw Body;padding:1.45cqw 2.7cqw;border:1px solid #ffffff85;border-radius:8cqw;bottom:9%}
+.grid .cover div{inset:0 0 0 51%}
+.grid .cover div img{width:69%;height:75%;right:9%;top:16%;rotate:7deg;object-fit:contain;filter:drop-shadow(0 2cqw 2cqw #0004)}
+.grid .cover div img:first-child:not(:only-child){right:26%;top:8%;rotate:-9deg}
+.grid .cover:hover div img:last-child{rotate:11deg;transform:translateX(4%)}
+.grid .cover:hover div img:first-child:not(:only-child){rotate:-13deg}
+.grid .cover:is(.project0,.project9) div img{width:76%;height:84%;top:9%}
+.grid .cover.project2 div img{width:55%;height:82%}
+.grid .cover.project2 div img:first-child{right:41%}
+@media(max-width:900px){
+ .desk{grid-template-columns:repeat(3,minmax(0,1fr));gap:3vw}
+ #tools{min-height:0;padding:70px 5vw}
+ #home h1{top:max(16%,76px)}
+}
+@media(max-height:550px){#services .pin{padding-top:76px;gap:3svh}#services h2{font-size:8svh}}

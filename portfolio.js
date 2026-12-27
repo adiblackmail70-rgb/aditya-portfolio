@@ -77,7 +77,7 @@ function filter(index){
     btn.style.setProperty('--base',color)
     btn.style.setProperty('--delay',($('.grid').childElementCount%4)*65+'ms')
     const pictures = i===0 ? ['obj16X18','obj16X14'] : images.slice(0,2)
-    btn.innerHTML='<small>'+categories[category]+'</small><strong>'+name+'</strong><span>View work ↗</span><div>'+
+    btn.innerHTML='<small>'+String(i+1).padStart(2,'0')+' &nbsp; / &nbsp; '+categories[category]+'</small><strong>'+name+'</strong><span>View project ↗</span><div>'+
       pictures.map(img=>'<img alt="" src="thumbs/'+img+'.webp'+'">').join('')+'</div>'
     btn.onclick=()=>gallery(i)
     $('.grid').append(btn)
@@ -162,39 +162,4 @@ function openDesign(i){
   figView.showModal()
 }
 all('[data-design]').forEach(el=>el.onclick=()=>openDesign(+el.dataset.design))
-
-// Post indices refer to the same project gallery as the archive and cover.
-const villa=[1,7,6], education=[4,5,13]
-const social=projects.flatMap((p,id)=>p[1]===1?p[3].map((_,n)=>[id,n]):[])
-const collections={
-  'Highlights':[[1,0],[13,0],[6,0],[5,0],[4,0],[7,0],[13,1],[1,1]],
-  'Villas':social.filter(([id])=>villa.includes(id)),
-  'Education':social.filter(([id])=>education.includes(id)),
-  'Other clients':social.filter(([id])=>!villa.includes(id)&&!education.includes(id)),
-  'All posts':social
-}
-function displayPosts(group){
-  const wall=$('.post-wall')
-  wall.replaceChildren()
-  for(const [id,n] of collections[group]){
-    const [name,,,images]=projects[id]
-    const button=document.createElement('button')
-    button.className='post'
-    button.innerHTML='<img loading="lazy" src="thumbs/'+images[n]+'.webp" alt="'+name+' post '+(n+1)+'"><span>'+name+' ↗</span>'
-    button.onclick=()=>gallery(id,n)
-    wall.append(button)
-  }
-  all('.post-tabs button').forEach(btn=>btn.setAttribute('aria-pressed',btn.dataset.name===group))
-  $('#all-posts').textContent=group==='All posts'?'Back to highlights ↑':'View all '+social.length+' posts ↗'
-  $('#all-posts').onclick=()=>{displayPosts(group==='All posts'?'Highlights':'All posts');jump('#posts')}
-}
-for(const name in collections){
-  const button=document.createElement('button')
-  button.dataset.name=name
-  button.textContent=name+(name==='Highlights'?'':' · '+collections[name].length)
-  button.onclick=()=>displayPosts(name)
-  $('.post-tabs').append(button)
-}
-displayPosts('Highlights')
-
 
