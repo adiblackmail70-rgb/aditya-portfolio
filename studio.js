@@ -3,7 +3,7 @@
  function theme(dark){
    root.classList.toggle('dark',dark)
    cord.setAttribute('aria-pressed',dark)
-   cord.querySelector('b').textContent=dark?'☀':'☾'
+   cord.querySelector('b').innerHTML='<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">'+(dark?'<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/>':'<path d="M21 14A9 9 0 0 1 10 3a9 9 0 1 0 11 11Z"/>')+'</svg>'
    try{localStorage.setItem('adi-theme',dark?'night':'day')}catch{}
  }
  try{theme(localStorage.getItem('adi-theme')==='night')}catch{}
@@ -22,36 +22,7 @@
    start=null;cord.classList.remove('pull');cord.style.removeProperty('--drag')
  }
  cord.onpointercancel=release
- cord.onpointerup=()=>{if(start!==null&&(distance>35||distance<6))toggle();release()}
+ cord.onpointerup=()=>{if(start!==null&&(distance>24||distance<10))toggle();release()}
  cord.onclick=e=>{if(!e.detail)toggle()}
 
- const slides=[[7,1],[4,1],[1,0],[5,1],[6,2]]
- const fan=document.querySelector('.fan'), nav=document.querySelector('.deck-nav')
- let current=0,touch
- const cards=slides.map(([id,n],i)=>{
-   const [name,,,pictures]=projects[id]
-   const card=document.createElement('button')
-   card.className='film'
-   card.setAttribute('aria-label',name)
-   card.innerHTML='<img draggable="false" src="'+file(pictures[n])+'" alt="'+name+'">'
-   card.onclick=()=>i===current?gallery(id,n):select(i)
-   fan.append(card)
-   return card
- })
- function select(n){
-   current=(n+slides.length)%slides.length
-   cards.forEach((card,i)=>{
-     const pos=(i-current+7)%5-2
-     card.style.setProperty('--pos',pos)
-     card.style.zIndex=5-Math.abs(pos)
-     card.setAttribute('aria-current',pos===0)
-   })
-   nav.querySelector('strong').textContent=projects[slides[current][0]][0]
-   nav.querySelector('small').textContent='0'+(current+1)+' / 05   ·   '+'OPEN POST ↗'
- }
- nav.firstElementChild.onclick=()=>select(current-1)
- nav.lastElementChild.onclick=()=>select(current+1)
- fan.ontouchstart=e=>touch=e.touches[0].clientX
- fan.ontouchend=e=>{let d=touch-e.changedTouches[0].clientX;if(Math.abs(d)>45)select(current+Math.sign(d))}
- select(0)
 })()

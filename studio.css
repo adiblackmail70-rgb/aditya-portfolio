@@ -16,35 +16,29 @@
 .dark .roles summary:after{background:#ffffff20}
 .dark #play svg{fill:white}
 .dark #tools,.dark #projects,.dark #interfaces,.dark #posts{background:#0e101b}
-#reels{background:#efede8;color:#131317;overflow:hidden;padding:9svh 0 7svh;--accent:#ef513b;--size:min(18vw,28svh);min-height:94svh;display:flex;flex-direction:column;justify-content:center}
-.dark #reels{background:#1a1c29;color:white}
-.kinetic{display:flex;justify-content:space-between;align-items:center;position:relative;padding:0 7%;isolation:isolate}
-.kinetic h2{font:italic 700 min(8vw,12svh)/1 Body;letter-spacing:-.075em;position:relative}
-.kinetic h2:after{content:'';position:absolute;left:48%;right:-4%;height:16%;bottom:-10%;border-top:5px solid #ff603a;border-radius:50%;transform:rotate(-5deg)}
-.kinetic small,.deck-nav small{font:600 11px Arial;letter-spacing:.1em}
-.fan{position:relative;height:calc(var(--size)*1.6);margin:6svh 0 2svh;touch-action:pan-y}
-.film{position:absolute;top:5%;left:50%;translate:-50%;width:var(--size);aspect-ratio:4/5;transform:translate(calc(var(--pos)*91%),calc(var(--pos)*var(--pos)*3%)) rotate(calc(var(--pos)*6deg)) scale(calc(1 - var(--pos)*var(--pos)*.045));transition:transform .68s cubic-bezier(.22,.8,.22,1),scale .3s;box-shadow:0 14px 28px #0003;background:white;padding:6px;border-radius:5px}
-.film img{display:block;width:100%;height:100%;object-fit:contain}
-.film:hover,.film[aria-current=true]{scale:1.08}
-.deck-nav div{min-width:min(250px,56vw);text-align:center}
 .insta{display:flex;align-items:center;gap:10px;width:max-content;margin:20px auto;padding:10px 20px;border-radius:40px;background:linear-gradient(#191925,#191925) padding-box,linear-gradient(120deg,#ffbd39,#ff4c58,#b560ff) border-box;border:2px solid transparent;color:white}
 .insta:hover{background:#982064}
 .post-wall .post img{border-radius:5px}
-.deck-nav{display:flex;justify-content:center;gap:18px;align-items:center;position:relative;z-index:6}
-.deck-nav strong{display:block;font-size:24px;margin-bottom:8px}
-.deck-nav small{font-size:10px}
-.deck-nav button{width:46px;height:46px;border-radius:50%;border:1px solid;font-size:22px}
-.deck-nav button:hover{background:var(--accent)}
+
+#cord{user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+.dark #cord b{background:#ffda80}
 @media(max-width:740px){
- #cord{right:0;--len:10svh;width:34px}
- #cord b{width:28px;height:32px;font-size:18px}
- nav{font-size:clamp(9px,2.6vw,13px);left:46%}
- nav a,nav .pill{padding:.78em .55em}
- #reels{--size:48vw;min-height:78svh}
- .kinetic small{display:none}
- .kinetic{justify-content:center}
- .kinetic h2{font-size:12vw;white-space:nowrap}
- .fan{height:calc(var(--size)*1.7)}
- .deck-nav strong{font-size:18px}
+ #cord{right:3px;width:44px;--len:calc(19px + env(safe-area-inset-top));animation-name:mobile-swing}
+ #cord b{width:34px;height:38px}
+ @keyframes mobile-swing{from{rotate:-3deg}to{rotate:3deg}}
+ nav{left:3%;translate:0;top:calc(16px + env(safe-area-inset-top));width:min(82%,460px);justify-content:space-between;font-size:clamp(10px,3vw,14px);padding:4px}
+ nav a,nav .pill{padding:1em .48em}
+ #about{min-height:0;padding:36px 6vw;gap:22px}
+ #services{height:auto;padding:30px 0 0}
+ #services .pin{position:relative;height:auto;gap:26px;padding-bottom:20px}
+ #services h2,#services .service{transform:none!important}
+ #archive{height:475svh}
+ #tools{height:clamp(850px,264vw,1350px);padding-top:10svh}
+ #projects,#interfaces,#posts,#cv{padding:40px 5vw}
+ .filters,.filters-row,.designs,.roles{margin:24px auto}
+ #contact{min-height:0;padding:72px 5vw;gap:20px}
+ footer{padding-top:36px}
+ .signature{margin-top:32px}
 }
-@media(prefers-reduced-motion:reduce){#cord,.film{animation:none;transition:none}}
+@media(prefers-reduced-motion:reduce){#cord{animation:none}#archive{height:auto}}
+@media(max-width:740px) and (orientation:portrait){header{height:min(100svh,calc(120vw + 150px))}}

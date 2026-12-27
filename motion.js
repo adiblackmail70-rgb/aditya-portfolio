@@ -74,7 +74,7 @@ const heights=()=>{for(const [key,el] of Object.entries(refs)){
 }}
 let H=0,W=0,mouseX=0,mouseY=0
 function measure(){
-  H=$('#services .pin').offsetHeight||innerHeight
+  H=$('#archive .pin').offsetHeight||innerHeight
   W=document.documentElement.clientWidth
   heights()
   for(const item of layers)item.height=item.el.offsetHeight
@@ -105,7 +105,7 @@ function draw(){
   const progress=phase(top('about'),.88,.26)
   words.forEach((w,i)=>w.style.opacity=.13+.87*clamp(progress*5-i/words.length*4)*1)
   $('.bio').style.opacity=phase(progress,.4,.85)
-  const s=pin('services')
+  const s=W<=740?0.6:pin('services')
   move($('#services h2'),0,-H*.35*ease(phase(s,.6,1)))
   cards.forEach((el,i)=>{
     const t=phase(s,[.12,0,.09,.055][i],.59)
@@ -174,12 +174,12 @@ function timeline(){
   const {about,services,archive,tools,projects,interfaces,posts,cv,contact}=metrics
   const last=document.documentElement.scrollHeight-innerHeight
   return [[0,0],[1,0],[2,about.y-.16*H],[3.2,about.y-.1*H],
-    [3.95,services.y+.16*H],[5,services.y+.47*H],[6,services.y+.78*H],
-    [7,archive.y-.72*H],[8,archive.y],[21.75,tools.y-H],[22.8,tools.y],
+    [3.95,services.y+Math.min(.16*H,services.h*.1)],[5,services.y+Math.max(0,services.h-H)*.6],[6,services.y+Math.max(0,services.h-H)],
+    [7,archive.y-(W<=740?.35:.72)*H],[8,archive.y],[21.75,tools.y-H],[22.8,tools.y],
     [24,tools.y+.19*tools.h],[25.9,projects.y-1.07*H],[27,projects.y-.8*H],[28.2,projects.y-.22*H],
     [29,projects.y+.02*H],[30.3,interfaces.y-.82*H],
     [31.6,interfaces.y],[33,interfaces.y+Math.max(0,interfaces.h-H)],
-    [34.4,metrics.reels.y],[35.6,metrics.reels.y],[36.8,posts.y],[37.9,posts.y+Math.max(0,posts.h-H)],
+    [34.4,posts.y],[35.6,posts.y],[37.9,posts.y+Math.max(0,posts.h-H)],
     [38.7,cv.y-.08*H],[40.6,cv.y-.08*H],[42.9,Math.max(cv.y-.08*H,contact.y-.98*H)],
     [44,contact.y-.65*H],[45,contact.y-.03*H],[45.55,contact.y],[47.1,last],[48,last]]
 }
