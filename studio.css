@@ -163,3 +163,5 @@ footer{background:var(--paper);padding-top:clamp(24px,4svh,48px)}
  #contact h2.entering::after{animation:sign-off .7s .52s cubic-bezier(.2,.7,.2,1) both}
  @keyframes sign-off{from{transform:rotate(-2deg) scaleX(0)}to{transform:rotate(-2deg) scaleX(1)}}
 }
+
+body.contact-trip #projects .cover div{will-change:auto}

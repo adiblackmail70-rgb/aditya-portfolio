@@ -205,6 +205,7 @@ function draw(position){
   if(toolsTop<1.1&&top("projects")>-.15){
   const flights=toolkit.map(({el,x,y:cy,dx,dy,w,h,r,i})=>{
     const pos=(deskY+cy-y)/H
+    if(destination?.id==='contact'&&W<=740&&pos*H < -2*h)return null
     const arrival=ease(phase(pos,1.04,.57))
     const drift=phase(pos,.57,-.22)
     const wave=Math.sin(drift*4+i*1.7)
@@ -247,7 +248,7 @@ let destination=null, navigationFrame=0
 function clearDestination(){
   cancelAnimationFrame(navigationFrame)
   destination=null
-  document.body.classList.remove('travelling')
+  document.body.classList.remove('travelling','contact-trip')
 }
 for(const event of ['wheel','touchstart','keydown','pointerdown']){
   addEventListener(event,clearDestination,{passive:true})
@@ -269,10 +270,20 @@ function jump(selector){
   destination=target
   revealDestination(target)
   document.body.classList.add('travelling')
+  const contactTrip=selector==='#contact'&&delta>H*2&&W<=740&&scrollY<metrics.projects.y
+  if(contactTrip)document.body.classList.add('contact-trip')
   const duration=Math.min(2450,620+430*Math.sqrt(Math.abs(delta)/Math.max(H,1)))
   let last=performance.now(), elapsed=0, previous=0, position=scrollY
   function travel(now){
-    elapsed+=Math.max(0,Math.min(now-last,34))
+    let dt=Math.max(0,Math.min(now-last,34))
+    if(contactTrip){
+      // Blend a local speed limit into the existing easing curve.
+      const distance=(metrics.projects.y-position)/H
+      const weight=ease(phase(distance,2.15,.88))*ease(phase(distance,-1.28,.05))
+      const speed=Math.sin(Math.PI*elapsed/duration)*Math.PI*delta/(2*duration)
+      dt/=1+weight*Math.max(0,speed/(H*.0036)-1)
+    }
+    elapsed+=dt
     last=now
     const t=Math.min(1,elapsed/duration)
     const progress=(1-Math.cos(Math.PI*t))/2
