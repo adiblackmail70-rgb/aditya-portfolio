@@ -1,32 +1,9 @@
-#cord{--len:clamp(60px,10svh,115px);position:fixed;right:3%;top:0;width:46px;z-index:9;transform-origin:50% 0;touch-action:none;cursor:grab;animation:swing 3.6s ease-in-out infinite alternate}
-#cord span{display:block;margin:auto;width:3px;background:repeating-linear-gradient(45deg,#ff992b 0 3px,#a34e0e 3px 5px);height:calc(var(--len) + var(--drag,0px));transition:height .55s cubic-bezier(.18,1.7,.39,1)}
-#cord b{display:grid;place-items:center;width:38px;height:43px;border-radius:15px 15px 22px 22px;margin:auto;background:var(--orange);color:#1b1111;font:24px Arial;box-shadow:0 4px 0 #c95705,0 8px 16px #22110026}
-#cord.pull{animation-play-state:paused;cursor:grabbing}
-#cord.pull span{transition:none}
-@keyframes swing{from{rotate:-5deg}to{rotate:5deg}}
-.dark body{background:#0e101b;color:#f6f3ee}
-.dark header{background:radial-gradient(ellipse 55% 44% at 50% 54%,#453122,transparent)}
-.dark nav{background:#292b39}
-.dark h1{color:#55566a}
-.dark #archive h2,.dark .signature{color:#393a4e}
-.dark #cv{background:#171925;color:white}
-.dark .roles p,.dark .roles time,.dark .links b,.dark #cv .section-label{color:#ffc695}
-.dark .roles details{border-color:#ffffff33}
-.dark #contact{color:#ff973d!important}
-.dark .roles summary:after{background:#ffffff20}
-.dark #play svg{fill:white}
-.dark #tools,.dark #projects,.dark #interfaces,.dark #posts{background:#0e101b}
 .insta{display:flex;align-items:center;gap:10px;width:max-content;margin:20px auto;padding:10px 20px;border-radius:40px;background:linear-gradient(#191925,#191925) padding-box,linear-gradient(120deg,#ffbd39,#ff4c58,#b560ff) border-box;border:2px solid transparent;color:white}
 .insta:hover{background:#982064}
 .post-wall .post img{border-radius:5px}
 
-#cord{user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
-.dark #cord b{background:#ffda80}
 @media(max-width:740px){
- #cord{right:3px;width:44px;--len:calc(19px + env(safe-area-inset-top));animation-name:mobile-swing}
- #cord b{width:34px;height:38px}
- @keyframes mobile-swing{from{rotate:-3deg}to{rotate:3deg}}
- nav{left:3%;translate:0;top:calc(16px + env(safe-area-inset-top));width:min(82%,460px);justify-content:space-between;font-size:clamp(10px,3vw,14px);padding:4px}
+ nav{left:50%;translate:-50%;top:calc(16px + env(safe-area-inset-top));width:min(92%,460px);justify-content:space-between;font-size:clamp(10px,3vw,14px);padding:4px}
  nav a,nav .pill{padding:1em .48em}
  #about{min-height:0;padding:36px 6vw;gap:22px}
  #services{height:auto;padding:30px 0 0}
@@ -40,5 +17,5 @@
  footer{padding-top:36px}
  .signature{margin-top:32px}
 }
-@media(prefers-reduced-motion:reduce){#cord{animation:none}#archive{height:auto}}
+@media(prefers-reduced-motion:reduce){#archive{height:auto}}
 @media(max-width:740px) and (orientation:portrait){header{height:min(100svh,calc(120vw + 150px))}}
