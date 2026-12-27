@@ -159,7 +159,7 @@ function draw(){
   const tint=night===0?color(palettes[0],palettes[1],ease(phase(top('archive'),1,0))):
     sunset===0?color(palettes[1],palettes[2],night):
     end===0?color(palettes[2],palettes[3],sunset):color(palettes[3],palettes[4],end)
-  document.body.style.backgroundColor=tint
+  if(document.body.style.backgroundColor!==tint)document.body.style.backgroundColor=tint
   if(y<metrics.home.h+H){
     $('h1').style.translate='0 '+y*.17+'px'
     heroLayers.forEach((el,i)=>{
@@ -224,9 +224,11 @@ function draw(){
   })
   for(const a of flights)move(a.el,a.x,a.y,a.angle,a.size*Math.max(0,a.limit))
   }
+  if(top('projects')<1.2&&top('interfaces')>-.2){
   const p=top('projects')
   move($('#projects h2'),0,18*ease(phase(p,.4,1)))
   $('.grid').style.translate='0 '+(1-ease(phase(p,.78,.22)))*.14*H+'px'
+  }
   $('#contact').style.color=color([255,137,23],[59,31,12],sunset)
   $('#contact h2').style.translate='0 '+(1-sunset)*.08*H+'px'
   $('.signature').style.translate='0 '+(1-end)*60+'px'
@@ -234,8 +236,8 @@ function draw(){
 
 let smooth, tour=null, frame=0
 const queue=()=>{if(!frame)frame=requestAnimationFrame(()=>{frame=0;draw()})}
-let destination=null
-function clearDestination(){destination=null;document.body.classList.remove('travelling')}
+let destination=null, navigationFrame=0
+function clearDestination(){cancelAnimationFrame(navigationFrame);destination=null;document.body.classList.remove('travelling')}
 for(const event of ['wheel','touchstart','keydown','pointerdown']){
   addEventListener(event,clearDestination,{passive:true})
 }
@@ -249,29 +251,32 @@ function jump(selector){
     window.scrollTo({top:scrollY+delta,behavior:reduced.matches?'instant':'smooth'})
     return
   }
+  clearDestination()
+  smooth.reset()
   smooth.resize()
+  if(Math.abs(delta)<1){clearDestination();return}
   destination=target
   document.body.classList.toggle("travelling",Math.abs(delta)>H*2)
-  smooth.scrollTo(target,{
-    offset,
-    duration:Math.min(2.65,.62+.47*Math.sqrt(Math.abs(delta)/Math.max(H,1))),
-    easing:t=>(1-Math.cos(Math.PI*t))/2,
-    onComplete:clearDestination
-  })
+  const duration=Math.min(2450,620+430*Math.sqrt(Math.abs(delta)/Math.max(H,1)))
+  let last=performance.now(), elapsed=0, previous=0, position=scrollY
+  function travel(now){
+    elapsed+=Math.max(0,Math.min(now-last,34))
+    last=now
+    const t=Math.min(1,elapsed/duration)
+    const progress=(1-Math.cos(Math.PI*t))/2
+    // Interpolate the remaining distance so viewport changes don't invalidate the endpoint.
+    const goal=Math.max(0,(metrics[target.id]?.y??(target.getBoundingClientRect().top+scrollY))+offset)
+    position+=(goal-position)*(progress-previous)/(1-previous)
+    previous=progress
+    window.scrollTo(0,position)
+    if(t<1)navigationFrame=requestAnimationFrame(travel)
+    else {smooth.reset();clearDestination();draw()}
+  }
+  navigationFrame=requestAnimationFrame(travel)
 }
 if(!reduced.matches && window.Lenis){
-  smooth=new Lenis({autoRaf:false,lerp:.092,smoothWheel:true,anchors:false})
+  smooth=new Lenis({autoRaf:true,lerp:.092,smoothWheel:true,anchors:false})
   smooth.on('scroll',draw)
-  // Keep a slow image decode from skipping a large part of a navigation tween.
-  let previous=performance.now(), clock=previous
-  function advance(now){
-    const elapsed=Math.max(0,now-previous)
-    previous=now
-    clock+=destination?Math.min(elapsed,42):elapsed
-    smooth.raf(clock)
-    requestAnimationFrame(advance)
-  }
-  requestAnimationFrame(advance)
 }
 all('[data-jump]').forEach(a=>a.onclick=e=>{
   e.preventDefault()
@@ -285,7 +290,10 @@ addEventListener('pointermove',e=>{
   queue()
 })
 if(!smooth)addEventListener('scroll',queue,{passive:true})
-addEventListener('resize',measure)
+// Mobile browser chrome changes innerHeight without changing the svh layout.
+addEventListener('resize',()=>{
+  if(document.documentElement.clientWidth!==W||$('#archive .pin').offsetHeight!==H)measure()
+})
 reduced.addEventListener('change',()=>location.reload())
 let resizeFrame=0
 const observer=new ResizeObserver(()=>{
@@ -295,6 +303,17 @@ sections.forEach(s=>observer.observe(s))
 all("#archive .fly img").forEach(img=>observer.observe(img))
 addEventListener('load',measure)
 document.fonts.ready.then(measure)
+// Prepare the small preview images before a long jump reaches the gallery.
+const previews=all('.fly img,.grid img,.desk img,.designs img')
+let nextPreview=0
+async function preparePreview(){
+ while(nextPreview<previews.length){
+   const image=previews[nextPreview++]
+   try{await image.decode()}catch{}
+ }
+}
+preparePreview()
+preparePreview()
 measure()
 
 // Map the recorded beats to actual section positions, including short mobile screens.

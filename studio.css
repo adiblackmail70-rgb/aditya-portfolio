@@ -104,3 +104,7 @@ header h1,.scene,.intro,#play{animation:none}
 
 .travelling :is(.pack img,.cover img,.app-icon){filter:none}
 
+
+.travelling :is(.pin,.grid,.designs,.desk){isolation:isolate;contain:paint}
+.travelling :is(.mobile,.laptop,.tool,.cover,.fly){box-shadow:none}
+.travelling .tool{animation-play-state:paused}
