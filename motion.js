@@ -123,6 +123,21 @@ function layoutTools(){
    if(reduced.matches)move(card.el,card.x,card.y,card.r*.31)
  }
 }
+if(!reduced.matches){
+  for(const title of all('header h1,main h2,.signature')){
+    for(const node of [...title.childNodes]){
+      if(node.nodeType!==3)continue
+      const pieces=node.textContent.split(/(\s+)/).map(text=>{
+        if(!text.trim())return text
+        const word=document.createElement('span')
+        word.className='beat'
+        word.textContent=text
+        return word
+      })
+      node.replaceWith(...pieces)
+    }
+  }
+}
 function measure(){
   H=$('#archive .pin').offsetHeight||innerHeight
   W=document.documentElement.clientWidth
@@ -152,9 +167,12 @@ function draw(){
       el.style.translate=mouseX*speed*90+'px '+(y+mouseY*80)*speed+'px'
     })
   }
-  const progress=phase(top('about'),.88,.26)
-  words.forEach((w,i)=>w.style.opacity=.13+.87*clamp(progress*5-i/words.length*4)*1)
+  if(top('about')<1.1&&top('about')>-1){
+  const progress=phase(top('about'),1,.58)
+  words.forEach((w,i)=>w.style.opacity=.38+.62*clamp(progress*5-i/words.length*4)*1)
   $('.bio').style.opacity=phase(progress,.4,.85)
+  }
+  if(top("services")<1.1&&top("archive")>-.1){
   const s=W<=740?0.6:pin('services')
   move($('#services h2'),0,-H*.035*ease(phase(s,.6,1)))
   cards.forEach((el,i)=>{
@@ -165,14 +183,19 @@ function draw(){
     const r=mix([23,-19,25,-18][i],[-9,6,-5,7][i],ease(t))+lift*[5,-10,9,-11][i]
     move(el,(i-1.5)*entrance*W*.06,(dy+[.013,-.024,.022,-.01][i])*H,r)
   })
+  }
+  if(top("archive")<1.2&&toolsTop>-.2){
   const distance=pin('archive')*archiveTravel
   layers.forEach(({el,center,half,folder,i,height})=>{
     const mid=H+center-distance
     const t=phase(mid,H+half,-half)
-    el.style.visibility=t>0&&t<1?'visible':'hidden'
+    const visible=t>0&&t<1?'visible':'hidden'
+    if(el.style.visibility!==visible)el.style.visibility=visible
     if(t<=0||t>=1)return
     move(el,Math.sin(t*Math.PI*1.3+i)*W*.012,mid-height/2,folder?mix(-24,24,t)*(i%2?-1:1):0)
   })
+  }
+  if(toolsTop<1.1&&top("projects")>-.15){
   const flights=toolkit.map(({el,x,y:cy,dx,dy,w,h,r,i})=>{
     const pos=(deskY+cy-y)/H
     const arrival=ease(phase(pos,1.04,.57))
@@ -200,6 +223,7 @@ function draw(){
     }
   })
   for(const a of flights)move(a.el,a.x,a.y,a.angle,a.size*Math.max(0,a.limit))
+  }
   const p=top('projects')
   move($('#projects h2'),0,18*ease(phase(p,.4,1)))
   $('.grid').style.translate='0 '+(1-ease(phase(p,.78,.22)))*.14*H+'px'
@@ -211,18 +235,18 @@ function draw(){
 let smooth, tour=null, frame=0
 const queue=()=>{if(!frame)frame=requestAnimationFrame(()=>{frame=0;draw()})}
 function jump(selector){
-  measure()
-  if(smooth){smooth.resize();smooth.scrollTo(selector,{duration:1.1,offset:selector==="#home"?0:-dock.getBoundingClientRect().bottom-14})}
+  heights()
+  if(smooth){smooth.resize();smooth.scrollTo(selector,{immediate:Math.abs($(selector).getBoundingClientRect().top)>H*2,duration:.72,offset:selector==="#home"?0:-dock.getBoundingClientRect().bottom-14})}
   else window.scrollTo(0,$(selector).getBoundingClientRect().top+scrollY-dock.getBoundingClientRect().bottom-14)
 }
 if(!reduced.matches && window.Lenis){
   smooth=new Lenis({autoRaf:true,lerp:.092,smoothWheel:true,anchors:false})
-  smooth.on('scroll',queue)
+  smooth.on('scroll',draw)
 }
-all('a[href^="#"]').forEach(a=>a.onclick=e=>{
+all('[data-jump]').forEach(a=>a.onclick=e=>{
   e.preventDefault()
   closeMenu()
-  jump(a.hash)
+  jump(a.dataset.jump)
 })
 addEventListener('pointermove',e=>{
   if(e.pointerType!=='mouse'||scrollY>H)return
@@ -230,10 +254,13 @@ addEventListener('pointermove',e=>{
   mouseY=e.clientY/H-.5
   queue()
 })
-addEventListener('scroll',queue,{passive:true})
+if(!smooth)addEventListener('scroll',queue,{passive:true})
 addEventListener('resize',measure)
 reduced.addEventListener('change',()=>location.reload())
-const observer=new ResizeObserver(measure)
+let resizeFrame=0
+const observer=new ResizeObserver(()=>{
+ if(!resizeFrame)resizeFrame=requestAnimationFrame(()=>{resizeFrame=0;measure()})
+})
 sections.forEach(s=>observer.observe(s))
 all("#archive .fly img").forEach(img=>observer.observe(img))
 addEventListener('load',measure)
@@ -305,7 +332,7 @@ for(const event of ['wheel','touchstart','pointerdown','keydown','click']){
   },{capture:true,passive:true})
 }
 
-const dock=$('#dock'), menu=$('#menu'), routes=all('#dock a')
+const dock=$('#dock'), menu=$('#menu'), routes=all('#dock [data-jump]')
 function closeMenu(){menu.setAttribute('aria-expanded','false')}
 menu.onclick=()=>menu.setAttribute('aria-expanded',menu.getAttribute('aria-expanded')!=='true')
 document.addEventListener('pointerdown',e=>{if(!dock.contains(e.target))closeMenu()})
@@ -313,12 +340,15 @@ document.addEventListener('focusin',e=>{if(!dock.contains(e.target))closeMenu()}
 document.addEventListener('keydown',e=>{
  if(e.key==='Escape'&&menu.getAttribute('aria-expanded')==='true'){closeMenu();menu.focus()}
 })
+let activeRoute
 function updateDock(){
  const y=scrollY
  const current=sections.filter(el=>metrics[el.id]?.y<=y+innerHeight*.32).pop()?.id
  const key=({services:'about',tools:'archive'})[current]||current
+ if(activeRoute===key)return
+ activeRoute=key
  for(const link of routes){
-   if(link.hash==='#'+key)link.setAttribute('aria-current','location')
+   if(link.dataset.jump==='#'+key)link.setAttribute('aria-current','location')
    else link.removeAttribute('aria-current')
  }
 }
@@ -338,12 +368,20 @@ if(!reduced.matches){
      const heading=el.matches('h1,h2,.signature')
      const tile=el.matches('.cover,.designs article,.grid>.case-art')
      const side=el.matches(':nth-child(even)')?1:-1
-     const frames=heading?
-       [{clipPath:'inset(0 0 105% 0)',opacity:0,scale:'.91'},{clipPath:'inset(-15% -15% -15% -15%)',opacity:1,scale:'1'}]:
-       tile?[{opacity:0,transform:'perspective(950px) translateY(38px) rotateX(22deg) rotateZ('+side*5+'deg) scale(.86)'},{opacity:1,transform:'perspective(950px) translateY(-4px) rotateX(0deg) scale(1)',offset:.78},{opacity:1,transform:'none'}]:
-       [{opacity:0,scale:'.88',filter:'blur(5px)'},{opacity:1,scale:'1',filter:'blur(0px)'}]
-     const delay=Math.min(order++,5)*90
-     running.set(el,el.animate(frames,{duration:tile?920:760,delay,easing:'cubic-bezier(.22,.74,.26,1)',fill:'backwards'}))
+     if(heading){
+       el.querySelectorAll('.beat').forEach((word,i)=>{
+         word.getAnimations().forEach(a=>a.cancel())
+         word.animate([
+           {opacity:0,transform:'translate3d(0,.55em,0) rotate(4deg)',clipPath:'inset(0 0 95% 0)'},
+           {opacity:1,transform:'translate3d(0,0,0) rotate(0)',clipPath:'inset(-25% -25% -25% -25%)'}
+         ],{duration:560,delay:i*65,easing:'cubic-bezier(.18,.78,.22,1)',fill:'backwards'})
+       })
+       continue
+     }
+     const frames=tile?[{opacity:0,transform:'perspective(950px) translateY(38px) rotateX(22deg) rotateZ('+side*5+'deg) scale(.86)'},{opacity:1,transform:'perspective(950px) translateY(-4px) rotateX(0deg) scale(1)',offset:.78},{opacity:1,transform:'none'}]:
+       [{opacity:0,scale:'.95'},{opacity:1,scale:'1'}]
+     const delay=Math.min(order++,3)*55
+     running.set(el,el.animate(frames,{duration:tile?700:520,delay,easing:'cubic-bezier(.22,.74,.26,1)',fill:'backwards'}))
      if(tile)el.querySelectorAll('img').forEach((img,k)=>img.animate([{opacity:0,translate:(k?-12:12)+'% 18%',scale:'.76'},{opacity:1,translate:'0 0',scale:'1'}],{duration:850,delay:delay+120+k*100,fill:'backwards',easing:'cubic-bezier(.18,.83,.27,1.12)'}))
    }
  },{rootMargin:'0px 0px -3% 0px'})

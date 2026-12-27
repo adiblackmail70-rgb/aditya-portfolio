@@ -9,18 +9,18 @@
 <link rel="stylesheet" href="style.css">
 <script defer src="lenis.min.js"></script>
 <script defer src="portfolio.js?v=7"></script>
-<script defer src="motion.js?v=9"></script>
-<link rel="stylesheet" href="studio.css?v=9">
+<script defer src="motion.js?v=10"></script>
+<link rel="stylesheet" href="studio.css?v=10">
 <script defer src="resume.js"></script>
 </head>
 <body>
 <nav id="dock" aria-label="Main">
-  <a class="brand" href="#home" aria-label="Aditya Sutar home">AS<span>.</span></a>
+  <button class="brand" data-jump="#home" aria-label="Aditya Sutar home">AS<span>.</span></button>
   <button id="menu" aria-controls="routes" aria-expanded="false"><i></i>Menu</button>
   <div id="routes" data-lenis-prevent>
-    <a href="#about">About</a><a href="#archive">Archive</a><a href="#projects">Projects</a><a href="#interfaces">Figma</a><a href="#cv">Experience</a>
+    <button data-jump="#about">About</button><button data-jump="#archive">Archive</button><button data-jump="#projects">Projects</button><button data-jump="#interfaces">Figma</button><button data-jump="#cv">Experience</button>
   </div>
-  <a class="pill orange" href="#contact">Contact ↗</a>
+  <button class="pill orange" data-jump="#contact">Contact ↗</button>
 </nav>
 <header id="home">
   <h1>Aditya</h1>
@@ -42,7 +42,7 @@
 <main>
   <section id="about">
     <p>I’m Aditya Sutar, a UI/UX and graphic designer at Quickensol in Pune. My work ranges from rental apps and brand identities to a French-language magazine for UN Women.</p>
-    <div class="about-links"><button class="pill bio">More About Me ↗</button><a href="#interfaces">Figma projects ↗</a><a href="#cv">Experience ↓</a></div>
+    <div class="about-links"><button class="pill bio">More About Me ↗</button><button data-jump="#interfaces">Figma projects ↗</button><button data-jump="#cv">Experience ↓</button></div>
   </section>
   <section id="services"><div class="pin"><h2>What can I<br>help you with?</h2><div class="cards"></div></div></section>
   <section id="archive"><div class="pin"><h2>Visual<br>Archive</h2></div></section>
@@ -93,11 +93,11 @@
 <footer>
   <div class="links">
     <strong>Aditya Sutar<br>UI/UX & Graphic Design<br>Pune, India</strong>
-    <div><b>Quick links</b><a href="#home">Home</a><a href="#projects">Projects</a><a href="#interfaces">Figma</a><button class="bio">About Me</button><a href="Aditya-Sutar-Resume.pdf" download="Aditya-Sutar-Resume.pdf">Résumé ↓</a></div>
+    <div><b>Quick links</b><button data-jump="#home">Home</button><button data-jump="#projects">Projects</button><button data-jump="#interfaces">Figma</button><button class="bio">About Me</button><a href="Aditya-Sutar-Resume.pdf" download="Aditya-Sutar-Resume.pdf">Résumé ↓</a></div>
     <div><b>Connect with me</b><a href="https://www.instagram.com/the_art.life__/" target="_blank" rel="noopener">Instagram ↗</a><a href="https://www.linkedin.com/in/adityasutar7071/">LinkedIn ↗</a><a href="mailto:adisutar1901@gmail.com">adisutar1901@gmail.com</a></div>
   </div>
   <div class="signature" aria-hidden="true">Aditya Sutar</div>
-  <div class="bottom"><a href="#home">Back to top ↑</a><span>© 2026 Aditya Sutar</span><span>All rights reserved</span></div>
+  <div class="bottom"><button data-jump="#home">Back to top ↑</button><span>© 2026 Aditya Sutar</span><span>All rights reserved</span></div>
 </footer>
 <dialog id="profile-view" data-lenis-prevent aria-label="About Aditya Sutar">
   <button class="close" aria-label="Close profile">×</button>
