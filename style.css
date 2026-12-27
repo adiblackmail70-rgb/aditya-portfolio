@@ -1,6 +1,5 @@
-@font-face{font-family:Display;src:url(poppins.ttf)}
-@font-face{font-family:Body;src:url(regular.ttf)}
-@font-face{font-family:Body;font-style:italic;src:url(italic.ttf)}
+@font-face{font-family:Display;src:url(GoogleSansFlex.woff2) format('woff2');font-weight:100 1000;font-display:swap}
+@font-face{font-family:Body;src:url(GoogleSansFlex.woff2) format('woff2');font-weight:100 1000;font-display:swap}
 *{box-sizing:border-box}
 :root{--ink:#10111e;--paper:#f7f5ed;--orange:#ff8218;--bg:var(--paper)}
 body,h1,h2,h3,h4,p{margin:0}

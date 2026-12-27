@@ -44,26 +44,17 @@ const layers=[
   else {track.append(el);$('#archive').append(track)}
   return {el,start,duration,folder,i,track}
 })
-const marks=['canva','figma','illustrator','indesign','photoshop','figjam','lightroom','adobefirefly-color','stitch','claude-ai-icon','uizard','openai']
 const toolkit=[
- ['Canva','linear-gradient(145deg,#04e5d3,#008eff,#a201ed)','white',4,25,29],
- ['Figma','white','black',23,32,-34],
- ['Illustrator','#360810','#ff9d00',42,18,-26],
- ['InDesign','#510026','#ff397c',60,30,17],
- ['Photoshop','#001e36','#35b7ff',79,22,-12],
- ['FigJam','#8546ff','#fff',14,46,-17],
- ['Lightroom','#001d33','#2bbdff',41,50,16],
- ['Firefly','linear-gradient(125deg,#fa2314,#f35da5,#7520fe)','#fff',72,55,-23],
- ['Stitch','#f5f6ff','#2361e6',5,68,22],
- ['Claude','#da7756','white',30,75,-19],
- ['Uizard','#ffe000','black',54,69,27],
- ['ChatGPT','#047a62','white',78,78,-12]
-].map(([label,bg,fg,x,y,r],i)=>{
+ ['Photoshop','photoshop',29],['Figma','figma',-34],['Illustrator','illustrator',-26],
+ ['InDesign','indesign',17],['Lightroom','lightroom',-12],['Canva','canva',-17],
+ ['FigJam','figjam',16],['Firefly','adobefirefly-color',-23],['Stitch','stitch',22],
+ ['Claude','claude-ai-icon',-19],['Uizard','uizard',27],['ChatGPT','openai',-12]
+].map(([label,icon,r],i)=>{
   const el=document.createElement('button')
   el.className='tool'
   el.setAttribute('aria-label',label+' · view skills')
 
-  el.innerHTML='<img src="icons/'+marks[i]+'.svg" alt=""><span>'+label+'</span>'
+  el.innerHTML='<img src="icons/'+icon+'.svg" alt=""><span>'+label+'</span>'
   el.onclick=()=>resume(true)
   $('.desk').append(el)
   el.style.setProperty('--period',(4.4+i%5*.47)+'s')
@@ -110,10 +101,10 @@ function layoutArchive(){
     track.style.setProperty('--lean',(folder?12:4)*(item.i%2?1:-1)+'deg')
     if(el.classList.contains('pack'))el.querySelector('b').style.fontSize=size*.29+'px'
   }
-  $('#archive').style.height=(Math.max(...ends)+H*.35)+'px'
+  $('#archive').style.height=(Math.max(...ends)+H*.27)+'px'
 }
 // Independent resting centres and launch sides in the toolkit canvas.
-const widePaths=[[11,19,-1],[31,30,-1],[49,12,1],[68,24,1],[89,15,1],[17,56,-1],[45,51,-1],[78,52,1],[11,84,-1],[36,79,-1],[59,87,1],[86,81,1]]
+const widePaths=[[11,12,-1],[31,15,-1],[50,17,1],[69,19,1],[89,22,1],[17,56,-1],[45,51,-1],[78,52,1],[11,84,-1],[36,79,-1],[59,87,1],[86,81,1]]
 const phonePaths=[[23,7,-1],[74,12,1],[39,23,-1],[80,31,1],[19,38,-1],[57,45,1],[22,54,-1],[78,60,1],[47,69,-1],[82,78,1],[20,84,-1],[61,93,1]]
 let deskY=0
 function layoutTools(){
@@ -206,7 +197,7 @@ function draw(position){
   const flights=toolkit.map(({el,x,y:cy,dx,dy,w,h,r,i})=>{
     const pos=(deskY+cy-y)/H
     if(destination?.id==='contact'&&W<=740&&pos*H < -2*h)return null
-    const arrival=ease(phase(pos,1.04,.57))
+    const arrival=ease(phase(pos,1.06,.69))
     const drift=phase(pos,.57,-.22)
     const wave=Math.sin(drift*4+i*1.7)
     const flight=1-arrival

@@ -165,3 +165,29 @@ footer{background:var(--paper);padding-top:clamp(24px,4svh,48px)}
 }
 
 body.contact-trip #projects .cover div{will-change:auto}
+
+h1,h2,h3,.service,.signature,.roles strong,.intro strong,#dock .brand{font-weight:740;letter-spacing:-.042em}
+h1{font-size:min(28vw,47svh);letter-spacing:-.055em}
+#dock button,.filters button,.tool span{font-weight:550}
+.signature{font-size:16.2vw}
+#tools{padding-top:clamp(30px,4svh,52px)}
+#tools .desk{margin-top:0}
+#tools h2{font-size:clamp(40px,6vw,100px)}
+.grid button.cover{background:linear-gradient(120deg,color-mix(in srgb,var(--base),#10111e 72%),color-mix(in srgb,var(--base),#10111e 38%));aspect-ratio:1.68}
+.grid .cover:before{inset:0 0 0 49%;border:0;border-radius:0;background:radial-gradient(ellipse at 57% 25%,color-mix(in srgb,var(--base),white 54%),var(--base) 110%)}
+.grid .cover small{display:flex;align-items:center;gap:1.6cqw;font:600 2.15cqw Body;letter-spacing:.08em;text-transform:uppercase;top:11%}
+.grid .cover small:before{content:'';width:1.55cqw;height:1.55cqw;border-radius:50%;background:color-mix(in srgb,var(--base),white 40%)}
+.grid .cover strong{font-size:7.2cqw;letter-spacing:-.05em;font-weight:730;width:41%;line-height:1}
+.grid .cover:is(.project2,.project5,.project6,.project8) strong{font-size:6.35cqw}
+.grid .cover span{display:flex;gap:2cqw;align-items:center;border:0;padding:0;font:500 2.85cqw Body;bottom:11%}
+.grid .cover em{font:normal 3.6cqw/1 Body;display:grid;place-items:center;width:6cqw;aspect-ratio:1;border-radius:100%;color:var(--ink);background:white;transition:transform .35s}
+.grid .cover:hover em{transform:rotate(45deg)}
+.grid .cover div{inset:0 0 0 49%}
+.grid .cover div img{top:13%;right:8%;height:78%;width:66%;rotate:6deg}
+.grid .cover div img:first-child:not(:only-child){top:8%;right:27%;rotate:-8deg}
+.grid .cover div img:only-child{right:13%;width:74%;rotate:-4deg}
+.grid .cover.project2 div img{width:48%;height:80%}
+.grid .cover.project2 div img:first-child{right:46%}
+.grid .cover.project11 div img{height:auto;width:56%}
+.grid .cover.project11 div img:last-child{top:40%}
+@media(max-width:740px){#tools{padding-top:32px}.signature{font-size:16vw}}

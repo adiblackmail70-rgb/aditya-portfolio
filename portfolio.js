@@ -77,7 +77,7 @@ function filter(index){
     btn.style.setProperty('--base',color)
     btn.style.setProperty('--delay',($('.grid').childElementCount%4)*65+'ms')
     const pictures = i===0 ? ['obj16X18','obj16X14'] : images.slice(0,2)
-    btn.innerHTML='<small>'+String(i+1).padStart(2,'0')+' &nbsp; / &nbsp; '+categories[category]+'</small><strong>'+name+'</strong><span>View project ↗</span><div>'+
+    btn.innerHTML='<small>'+categories[category]+'</small><strong>'+name+'</strong><span>View project <em>↗</em></span><div>'+
       pictures.map(img=>'<img alt="" src="thumbs/'+img+'.webp'+'">').join('')+'</div>'
     btn.onclick=()=>gallery(i)
     $('.grid').append(btn)
