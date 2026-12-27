@@ -9,8 +9,8 @@
 <link rel="stylesheet" href="style.css">
 <script defer src="lenis.min.js"></script>
 <script defer src="portfolio.js?v=7"></script>
-<script defer src="motion.js?v=12"></script>
-<link rel="stylesheet" href="studio.css?v=12">
+<script defer src="motion.js?v=13"></script>
+<link rel="stylesheet" href="studio.css?v=13">
 <script defer src="resume.js"></script>
 </head>
 <body>
@@ -34,11 +34,11 @@
     <img class="app-icon lr" src="icons/lightroom.svg" alt="">
     <img class="app-icon fg" src="icons/figma.svg" alt="">
   </div>
-  <button id="play" aria-label="Play 48-second portfolio tour">
-    <svg viewBox="0 0 100 100"><defs><path id="ring" d="M50 50m-39 0a39 39 0 1 1 78 0a39 39 0 1 1 -78 0"/></defs><text><textPath href="#ring" textLength="244">PLAY TOUR ✳ 48 SEC ✳ PLAY TOUR ✳ 48 SEC ✳ </textPath></text></svg><span>▶</span>
-  </button>
+  <div class="specialties">
+    <svg viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="spark" x2=".85" y2="1"><stop stop-color="#ffb222"/><stop offset="1" stop-color="#ff5d19"/></linearGradient></defs><path fill="url(#spark)" d="M32 0C35 21 43 29 64 32C43 35 35 43 32 64C29 43 21 35 0 32C21 29 29 21 32 0Z"/></svg>
+    <span>Graphic Design</span><span>UI/UX Design</span><span>Video Editing</span>
+  </div>
 </header>
-<div id="player" hidden><progress max="48" value="0" aria-label="Tour progress"></progress><button id="pause">Pause</button><button id="stop" aria-label="End tour">×</button></div>
 <main>
   <section id="about">
     <p>I’m Aditya Sutar, a UI/UX and graphic designer at Quickensol in Pune. My work ranges from rental apps and brand identities to a French-language magazine for UN Women.</p>

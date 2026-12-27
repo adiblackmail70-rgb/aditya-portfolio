@@ -38,8 +38,11 @@ const layers=[
     el.onclick=()=>gallery(id,n)
     el.setAttribute('aria-label','Open '+name)
   }
-  $('#archive .pin').append(el)
-  return {el,start,duration,folder,i}
+  const track=document.createElement('div')
+  track.className='flight'
+  if(reduced.matches)$('#archive .pin').append(el)
+  else {track.append(el);$('#archive').append(track)}
+  return {el,start,duration,folder,i,track}
 })
 const marks=['canva','figma','illustrator','indesign','photoshop','figjam','lightroom','adobefirefly-color','stitch','claude-ai-icon','uizard','openai']
 const toolkit=[
@@ -75,7 +78,7 @@ const heights=()=>{for(const [key,el] of Object.entries(refs)){
   metrics[key]={y:box.top+scrollY,h:box.height}
 }}
 let H=0,W=0,mouseX=0,mouseY=0
-let archiveTravel=0
+const scrollDriven=CSS.supports('animation-timeline: view()')
 function layoutArchive(){
   const width=$('#archive .pin').clientWidth
   const count=compact.matches?2:3
@@ -86,10 +89,10 @@ function layoutArchive(){
     const img=el.querySelector('img')
     const ratio=img?.naturalWidth&&!el.classList.contains('pack')?img.naturalHeight/img.naturalWidth:1.25
     const wanted=parseFloat(el.style.getPropertyValue(compact.matches?'--mw':'--w'))*width/100
-    const size=Math.min(wanted,lane*(folder?.48:.81),H*.58/ratio)
-    const half=folder?size*.8:size*ratio*.55
+    const size=Math.min(wanted,lane*(folder?.44:.74),H*.58/ratio)
+    const half=folder?size*.87:size*(ratio*.56+.065)
     const preferred=Math.min(count-1,Math.floor(parseFloat(el.style.getPropertyValue('--x'))*count/100))
-    const earliest=start*H*.49
+    const earliest=start*H*.235
     let slot=preferred
     for(let j=0;j<count;j++){
       if(Math.max(ends[j],earliest)<Math.max(ends[slot],earliest))slot=j
@@ -97,12 +100,17 @@ function layoutArchive(){
     item.center=Math.max(ends[slot],earliest)+half
     item.half=half
     ends[slot]=item.center+half+H*.085
-    el.style.left=((slot+.5)*lane-size/2)+'px'
-    el.style.width=size+'px'
+    const side=slot<count/2?-1:1
+    item.side=slot===1&&count===3?(item.i%2?1:-1):side
+    const track=item.track
+    track.style.left=((slot+.5)*lane-size/2)+'px'
+    track.style.width=size+'px'
+    track.style.top=(H*.32+item.center)+'px'
+    track.style.setProperty('--side',item.side)
+    track.style.setProperty('--lean',(folder?12:4)*(item.i%2?1:-1)+'deg')
     if(el.classList.contains('pack'))el.querySelector('b').style.fontSize=size*.29+'px'
   }
-  for(const item of layers)item.height=item.el.offsetHeight
-  archiveTravel=Math.max(...ends)+H
+  $('#archive').style.height=(Math.max(...ends)+H*.62)+'px'
 }
 // Independent resting centres and launch sides in the toolkit canvas.
 const widePaths=[[11,19,-1],[31,30,-1],[49,12,1],[68,24,1],[89,15,1],[17,56,-1],[45,51,-1],[78,52,1],[11,84,-1],[36,79,-1],[59,87,1],[86,81,1]]
@@ -141,9 +149,9 @@ if(!reduced.matches){
 function measure(){
   H=$('#archive .pin').offsetHeight||innerHeight
   W=document.documentElement.clientWidth
+  if(!reduced.matches) layoutArchive()
   heights()
   layoutTools()
-  if(!reduced.matches) layoutArchive()
   draw()
 }
 const palettes=[[247,245,237],[255,255,255],[16,17,32],[255,144,32],[247,245,237]]
@@ -184,16 +192,15 @@ function draw(){
     move(el,(i-1.5)*entrance*W*.06,(dy+[.013,-.024,.022,-.01][i])*H,r)
   })
   }
-  if(top("archive")<1.2&&toolsTop>-.2){
-  const distance=pin('archive')*archiveTravel
-  layers.forEach(({el,center,half,folder,i,height})=>{
-    const mid=H+center-distance
-    const t=phase(mid,H+half,-half)
-    const visible=t>0&&t<1?'visible':'hidden'
-    if(el.style.visibility!==visible)el.style.visibility=visible
-    if(t<=0||t>=1)return
-    move(el,Math.sin(t*Math.PI*1.3+i)*W*.012,mid-height/2,folder?mix(-24,24,t)*(i%2?-1:1):0)
-  })
+  if(!scrollDriven&&top('archive')<1.2&&toolsTop>-.2){
+    for(const {el,center,side,i,folder} of layers){
+      const pos=top('archive')+.32+center/H
+      const t=ease(phase(pos,1.08,.59))
+      const exit=ease(phase(pos,.4,-.08))
+      const tilt=(i%2?1:-1)*(folder?12:4)
+      el.style.opacity=clamp(2*t)*(1-exit)
+      el.style.transform='translateX('+side*(27*(1-t)-22*exit)+'%) rotate('+tilt*(2*t-1)+'deg) scale('+(.58+.42*t-.32*exit)+')'
+    }
   }
   if(toolsTop<1.1&&top("projects")>-.15){
   const flights=toolkit.map(({el,x,y:cy,dx,dy,w,h,r,i})=>{
@@ -234,7 +241,7 @@ function draw(){
   $('.signature').style.translate='0 '+(1-end)*60+'px'
 }
 
-let smooth, tour=null, frame=0
+let smooth, frame=0
 const queue=()=>{if(!frame)frame=requestAnimationFrame(()=>{frame=0;draw()})}
 let destination=null, navigationFrame=0
 function clearDestination(){cancelAnimationFrame(navigationFrame);destination=null;document.body.classList.remove('travelling')}
@@ -265,10 +272,12 @@ function jump(selector){
     const t=Math.min(1,elapsed/duration)
     const progress=(1-Math.cos(Math.PI*t))/2
     // Interpolate the remaining distance so viewport changes don't invalidate the endpoint.
-    const goal=Math.max(0,(metrics[target.id]?.y??(target.getBoundingClientRect().top+scrollY))+offset)
+    const bottom=Math.max(0,metrics.footer.y+metrics.footer.h-innerHeight)
+    const goal=Math.min(bottom,Math.max(0,metrics[target.id].y+offset))
     position+=(goal-position)*(progress-previous)/(1-previous)
     previous=progress
     window.scrollTo(0,position)
+    if(t<1)draw()
     if(t<1)navigationFrame=requestAnimationFrame(travel)
     else {smooth.reset();clearDestination();draw()}
   }
@@ -276,7 +285,7 @@ function jump(selector){
 }
 if(!reduced.matches && window.Lenis){
   smooth=new Lenis({autoRaf:true,lerp:.092,smoothWheel:true,anchors:false})
-  smooth.on('scroll',draw)
+  smooth.on('scroll',()=>{if(!destination)draw()})
 }
 all('[data-jump]').forEach(a=>a.onclick=e=>{
   e.preventDefault()
@@ -316,71 +325,6 @@ preparePreview()
 preparePreview()
 measure()
 
-// Map the recorded beats to actual section positions, including short mobile screens.
-function timeline(){
-  const {about,services,archive,tools,projects,interfaces,cv,contact}=metrics
-  const last=document.documentElement.scrollHeight-innerHeight
-  return [[0,0],[1,0],[2,about.y-.16*H],[3.2,about.y-.1*H],
-    [3.95,services.y+Math.min(.16*H,services.h*.1)],[5,services.y+Math.max(0,services.h-H)*.6],[6,services.y+Math.max(0,services.h-H)],
-    [7,archive.y-(W<=740?.35:.72)*H],[8,archive.y],[21.75,tools.y-H],[22.8,tools.y],
-    [24,tools.y+Math.max(0,tools.h-H)*.5],[25.9,Math.max(tools.y+.16*tools.h,projects.y-.9*H)],[27,Math.max(tools.y+.16*tools.h,projects.y-.7*H)],[28.2,projects.y-.22*H],
-    [29,projects.y-72],[30.3,interfaces.y-.82*H],
-    [31.6,interfaces.y-72],[33,interfaces.y-72],
-    [35.6,interfaces.y+Math.max(0,interfaces.h-H)],[37.9,cv.y-.22*H],
-    [38.7,cv.y-.08*H],[40.6,cv.y-.08*H],[42.9,Math.max(cv.y-.08*H,contact.y-.98*H)],
-    [44,contact.y-.65*H],[45,contact.y-.03*H],[45.55,contact.y],[47.1,last],[48,last]]
-}
-function stop(){
-  if(!tour)return
-  cancelAnimationFrame(tour.frame)
-  tour=null
-  $('#player').hidden=true
-}
-function tick(now){
-  if(!tour||tour.paused)return
-  const sec=clamp((now-tour.start)/48000)*48
-  const points=timeline()
-  const index=Math.max(1,points.findIndex(([time])=>time>=sec))
-  const [a,y1]=points[index-1],[b,y2]=points[index]
-  const t=phase(sec,a,b)
-  const dest=mix(y1,y2,mix(t,ease(t),a===8?0:.35))
-  if(smooth)smooth.scrollTo(dest,{immediate:true})
-  else window.scrollTo(0,dest)
-  $('#player progress').value=sec
-  if(sec===48)stop()
-  else tour.frame=requestAnimationFrame(tick)
-}
-$('#play').onclick=()=>{
-  all('.roles details').forEach(row=>row.open=false)
-  filter(0)
-
-  measure()
-  smooth?.resize()
-  $('#player').hidden=false
-  $('#pause').textContent='Pause'
-  tour={start:performance.now()}
-  tick(tour.start)
-}
-$('#pause').onclick=()=>{
-  if(tour.paused){
-    tour.start+=performance.now()-tour.paused
-    tour.paused=0
-    $('#pause').textContent='Pause'
-    tick(performance.now())
-  }else{
-    tour.paused=performance.now()
-    cancelAnimationFrame(tour.frame)
-    $('#pause').textContent='Resume'
-  }
-}
-$('#stop').onclick=stop
-for(const event of ['wheel','touchstart','pointerdown','keydown','click']){
-  addEventListener(event,e=>{
-    if(!tour||e.target.closest?.('#player')&&e.key!=='Escape')return
-    stop()
-  },{capture:true,passive:true})
-}
-
 const dock=$('#dock'), menu=$('#menu'), routes=all('#dock [data-jump]')
 function closeMenu(){menu.setAttribute('aria-expanded','false')}
 menu.onclick=()=>menu.setAttribute('aria-expanded',menu.getAttribute('aria-expanded')!=='true')
@@ -407,7 +351,7 @@ updateDock()
 
 // Replay when a section returns to the viewport, including newly filtered cards.
 if(!reduced.matches){
- const targets='header h1,.intro,.scene,#play,.about-links,.service,main h2,.section-label,.filters,.filters-row,.cover,.grid>.case-art,.designs article,.filters button,#more,.case-actions,.roles details,#cv .about-links,#contact p,#contact a,.links>*,.signature,.bottom'
+ const targets='header h1,.intro,.scene,.specialties,.about-links,.service,main h2,.section-label,.filters,.filters-row,.cover,.grid>.case-art,.designs article,.filters button,#more,.case-actions,.roles details,#cv .about-links,#contact p,#contact a,.links>*,.signature,.bottom'
  const running=new WeakMap()
  const arrivals=new IntersectionObserver(entries=>{
    let order=0

@@ -97,7 +97,7 @@ a,button{-webkit-tap-highlight-color:transparent}
 [data-jump]{-webkit-touch-callout:none}
 #about span{transition:none}
 h1 .beat,h2 .beat,.signature .beat{display:inline-block}
-header h1,.scene,.intro,#play{animation:none}
+header h1,.scene,.intro{animation:none}
 
 #contact{background:var(--orange)}
 #contact h2 .beat{padding-bottom:.07em;margin-bottom:-.07em}
@@ -108,3 +108,28 @@ header h1,.scene,.intro,#play{animation:none}
 .travelling :is(.pin,.grid,.designs,.desk){isolation:isolate;contain:paint}
 .travelling :is(.mobile,.laptop,.tool,.cover,.fly){box-shadow:none}
 .travelling .tool{animation-play-state:paused}
+
+.specialties{position:absolute;bottom:10%;right:6%;display:grid;justify-items:end;font:italic clamp(15px,1.55vw,30px)/1.35 Body;letter-spacing:-.045em}
+.specialties svg{width:2.5em;margin-bottom:.42em}
+@media(max-aspect-ratio:1/1){.specialties{bottom:5%;right:6%;font-size:clamp(12px,3.4vw,20px)}.specialties svg{width:2em}}
+@media(max-width:365px){.intro strong{font-size:1.35em}.intro p{font-size:11px}}
+#archive{position:relative;overflow:clip}
+.flight{position:absolute;translate:0 -50%;view-timeline-name:--passing;view-timeline-inset:0}
+.flight .fly{position:relative;left:0;display:block;width:100%;top:auto}
+.flight .fly.pack{display:grid}
+.flight .fly:hover{scale:1.025}
+@media(prefers-reduced-motion:no-preference){
+ .specialties svg{animation:sparkle 4s ease-in-out infinite alternate}
+ @keyframes sparkle{to{transform:rotate(90deg) scale(.88)}}
+}
+@supports(animation-timeline:view()){
+ .flight .fly{animation:passing-card linear both;animation-timeline:--passing}
+ @keyframes passing-card{
+  0%{opacity:0;transform:translateX(calc(var(--side)*29%)) rotate(calc(var(--side)*18deg)) scale(.5)}
+  22%{opacity:1}
+  42%{transform:translateX(calc(var(--side)*-3%)) rotate(var(--lean)) scale(1)}
+  68%{transform:translateX(calc(var(--side)*3%)) rotate(calc(var(--lean)*-.65)) scale(.98)}
+  84%{opacity:1}
+  100%{opacity:0;transform:translateX(calc(var(--side)*-22%)) rotate(calc(var(--side)*-16deg)) scale(.64)}
+ }
+}
