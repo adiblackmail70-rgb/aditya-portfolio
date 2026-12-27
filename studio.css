@@ -74,3 +74,19 @@ html{scroll-padding-top:calc(92px + env(safe-area-inset-top))}
  #home h1{top:max(16%,76px)}
 }
 @media(max-height:550px){#services .pin{padding-top:76px;gap:3svh}#services h2{font-size:8svh}}
+
+#tools .desk{max-width:1080px;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;justify-items:center;align-items:center;margin:2vw auto 0}
+#tools .tool{width:71%;min-width:0;padding:8% 5% 6%;margin:22% 0;gap:7px;box-shadow:0 10px 22px #03051255}
+#tools .tool:hover{scale:1.04}
+#tools .tool span{font-size:clamp(12px,1.38vw,19px)}
+@media(max-width:740px){
+ #tools{padding-inline:2vw}
+ #tools .desk{grid-template-columns:repeat(3,minmax(0,1fr));margin-top:24px}
+ #tools .tool{width:74%;padding:8% 4%;gap:5px}
+ #tools .tool span{font-size:clamp(10px,3vw,16px)}
+}
+@media(prefers-reduced-motion:no-preference){
+ #tools .tool{animation:tool-float var(--period) ease-in-out var(--phase) infinite alternate}
+ #tools .tool:is(:hover,:focus-visible){animation-play-state:paused}
+ @keyframes tool-float{from{translate:0 -7%}to{translate:0 7%}}
+}

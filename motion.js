@@ -63,7 +63,9 @@ const toolkit=[
   el.innerHTML='<img src="icons/'+marks[i]+'.svg" alt=""><span>'+label+'</span>'
   el.onclick=()=>resume(true)
   $('.desk').append(el)
-  return {el,x,y,r,i}
+  el.style.setProperty('--period',(4.4+i%5*.47)+'s')
+  el.style.setProperty('--phase',(-i*1.37)+'s')
+  return {el,r,i}
 })
 const sections=all('header,main section,footer')
 const refs=Object.fromEntries(sections.map(el=>[el.id||'footer',el]))
@@ -151,6 +153,15 @@ function draw(){
     if(t<=0||t>=1)return
     move(el,Math.sin(t*Math.PI*1.3+i)*W*.012,mid-height/2,folder?mix(-24,24,t)*(i%2?-1:1):0)
   })
+  // Travel together while each card rocks inside its own space.
+  const glide=phase(toolsTop,1,-metrics.tools.h/H)
+  if(glide>0&&glide<1){
+    toolkit.forEach(({el,r,i})=>{
+      const sway=Math.sin(glide*6.28+i*2.4)
+      move(el,sway*el.offsetWidth*.036,(.5-glide)*el.offsetHeight*.42,
+        r*.21+sway*2.2)
+    })
+  }
   const p=top('projects')
   move($('#projects h2'),0,18*ease(phase(p,.4,1)))
   $('.grid').style.translate='0 '+(1-ease(phase(p,.78,.22)))*.14*H+'px'
@@ -279,7 +290,7 @@ updateDock()
 
 // Replay when a section returns to the viewport, including newly filtered cards.
 if(!reduced.matches){
- const targets='header h1,.intro,.scene,#play,.about-links,.service,main h2,.section-label,.filters,.filters-row,.cover,.grid>.case-art,.designs article,.tool,.filters button,#more,.case-actions,.roles details,#cv .about-links,#contact p,#contact a,.links>*,.signature,.bottom'
+ const targets='header h1,.intro,.scene,#play,.about-links,.service,main h2,.section-label,.filters,.filters-row,.cover,.grid>.case-art,.designs article,.filters button,#more,.case-actions,.roles details,#cv .about-links,#contact p,#contact a,.links>*,.signature,.bottom'
  const running=new WeakMap()
  const arrivals=new IntersectionObserver(entries=>{
    let order=0
@@ -287,7 +298,7 @@ if(!reduced.matches){
      const el=entry.target
      if(!entry.isIntersecting){running.get(el)?.cancel();continue}
      const heading=el.matches('h1,h2,.signature')
-     const tile=el.matches('.cover,.tool,.designs article,.grid>.case-art')
+     const tile=el.matches('.cover,.designs article,.grid>.case-art')
      const side=el.matches(':nth-child(even)')?1:-1
      const frames=heading?
        [{clipPath:'inset(0 0 105% 0)',opacity:0,scale:'.91'},{clipPath:'inset(-15% -15% -15% -15%)',opacity:1,scale:'1'}]:
