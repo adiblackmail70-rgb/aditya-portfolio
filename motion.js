@@ -73,11 +73,40 @@ const heights=()=>{for(const [key,el] of Object.entries(refs)){
   metrics[key]={y:box.top+scrollY,h:box.height}
 }}
 let H=0,W=0,mouseX=0,mouseY=0
+let archiveTravel=0
+function layoutArchive(){
+  const width=$('#archive .pin').clientWidth
+  const count=compact.matches?2:3
+  const lane=width/count
+  const ends=Array(count).fill(0)
+  for(const item of layers){
+    const {el,folder,start}=item
+    const img=el.querySelector('img')
+    const ratio=img?.naturalWidth&&!el.classList.contains('pack')?img.naturalHeight/img.naturalWidth:1.25
+    const wanted=parseFloat(el.style.getPropertyValue(compact.matches?'--mw':'--w'))*width/100
+    const size=Math.min(wanted,lane*(folder?.48:.81),H*.58/ratio)
+    const half=folder?size*.8:size*ratio*.55
+    const preferred=Math.min(count-1,Math.floor(parseFloat(el.style.getPropertyValue('--x'))*count/100))
+    const earliest=start*H*.49
+    let slot=preferred
+    for(let j=0;j<count;j++){
+      if(Math.max(ends[j],earliest)<Math.max(ends[slot],earliest))slot=j
+    }
+    item.center=Math.max(ends[slot],earliest)+half
+    item.half=half
+    ends[slot]=item.center+half+H*.085
+    el.style.left=((slot+.5)*lane-size/2)+'px'
+    el.style.width=size+'px'
+    if(el.classList.contains('pack'))el.querySelector('b').style.fontSize=size*.29+'px'
+  }
+  for(const item of layers)item.height=item.el.offsetHeight
+  archiveTravel=Math.max(...ends)+H
+}
 function measure(){
   H=$('#archive .pin').offsetHeight||innerHeight
   W=document.documentElement.clientWidth
   heights()
-  for(const item of layers)item.height=item.el.offsetHeight
+  if(!reduced.matches) layoutArchive()
   for(const t of toolkit)t.el.style.left=(compact.matches?t.x*.86:t.x)+'%'
   draw()
 }
@@ -115,13 +144,13 @@ function draw(){
     const r=mix([23,-19,25,-18][i],[-9,6,-5,7][i],ease(t))+lift*[5,-10,9,-11][i]
     move(el,(i-1.5)*entrance*W*.06,(dy+[.013,-.024,.022,-.01][i])*H,r)
   })
-  const time=pin('archive')*13.8
-  layers.forEach(({el,start,duration,height,folder,i})=>{
-    const t=phase(time,start,start+duration)
-    const active=t>0&&t<1
-    el.style.visibility=active?'visible':'hidden'
-    if(!active)return
-    move(el,Math.sin(t*Math.PI*1.3+i)*W*.012,mix(H+10,-height-15,t),folder?mix(-24,24,t)*(i%2?-1:1):0)
+  const distance=pin('archive')*archiveTravel
+  layers.forEach(({el,center,half,folder,i,height})=>{
+    const mid=H+center-distance
+    const t=phase(mid,H+half,-half)
+    el.style.visibility=t>0&&t<1?'visible':'hidden'
+    if(t<=0||t>=1)return
+    move(el,Math.sin(t*Math.PI*1.3+i)*W*.012,mid-height/2,folder?mix(-24,24,t)*(i%2?-1:1):0)
   })
   toolkit.forEach(({el,y:percent,r,i})=>{
     const pos=toolsTop+percent*.01*metrics.tools.h/H
@@ -165,6 +194,7 @@ addEventListener('resize',measure)
 reduced.addEventListener('change',()=>location.reload())
 const observer=new ResizeObserver(measure)
 sections.forEach(s=>observer.observe(s))
+all("#archive .fly img").forEach(img=>observer.observe(img))
 addEventListener('load',measure)
 document.fonts.ready.then(measure)
 measure()
