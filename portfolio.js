@@ -113,16 +113,31 @@ services.forEach(([name,a,b,category],i)=>{
   const btn=document.createElement('button')
   btn.className='service'
   btn.style.cssText='--a:'+a+';--b:'+b
-  // Closely spaced ellipses turn into a coloured, ribbed disc.
-  const rings=Array.from({length:17},(_,n)=>{
-    const offset=(n-8)*6
-    return '<ellipse cx="'+(120+offset)+'" cy="120" rx="60" ry="'+(108-offset*offset*.006)+'"/>'
-  }).join('')
-  btn.innerHTML=`<div><svg viewBox="0 0 240 240" aria-hidden="true">
-    <defs><linearGradient id="g${i}" x2="0%" y2="100%"><stop stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient></defs>
-    <circle cx="120" cy="120" r="108" fill="url(#g${i})"/>
-    <clipPath id="c${i}"><circle cx="120" cy="120" r="108"/></clipPath>
-    <g fill="none" clip-path="url(#c${i})" stroke="#fff" stroke-opacity=".45" stroke-width="1.1">${rings}</g></svg><i></i></div><p>${name}</p>`
+  const sketch=[
+    'M35 151L89 43L143 151H114L89 99L64 151Z M78 139L89 116L100 139Z M116 43L170 151H154L100 43Z M54 167H151',
+    'M24 56Q24 48 32 48H148Q156 48 156 56V137H24Z M24 67H156 M35 57H38 M46 57H49 M35 81H88V120H35Z M45 110L59 95L69 105L77 98 M98 82H137 M98 94H120 M71 151H105 M120 91H169V166H120Z M130 102H159V135H130Z M130 144H159 M141 156H148',
+    'M47 32H151V171H47Z M59 46H139 M59 55H115 M59 65V139H139V65Z M59 121L87 87L110 113L121 101L139 122 M120 82A9 9 0 1 1 102 82A9 9 0 1 1 120 82 M59 151H100 M110 151H139',
+    'M33 71L97 39L163 71V139L99 172L33 139Z M33 71L99 104L163 71 M99 104V172 M58 59L124 92V119L139 111V84L74 51 M47 99L82 117 M47 109L73 122 M47 127L59 133'
+  ][i]
+  btn.innerHTML='<div><svg viewBox="0 0 200 200" aria-hidden="true"><path d="'+sketch+'" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round"/><g class="pencil"><g transform="rotate(32)" stroke="#151827" stroke-width="1.6"><path fill="#ffd448" d="M0 0L-5 -11V-42H5V-11Z"/><path fill="#ff8064" d="M-5 -36V-42H5V-36Z"/><path fill="#ffe6bf" d="M0 0L-5 -11H5Z"/><path d="M0 -11V-35M0 0V-4"/></g></g></svg></div><p>'+name+'</p>'
+  const path=btn.querySelector('path'), pencil=btn.querySelector('.pencil')
+  if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
+    const watcher=new IntersectionObserver(([entry])=>{
+      cancelAnimationFrame(btn.frame)
+      if(!entry.isIntersecting)return
+      const length=path.getTotalLength(), start=performance.now()
+      path.style.strokeDasharray=length
+      function trace(now){
+        const t=Math.min(1,((now-start)%6400)/3900)
+        const point=path.getPointAtLength(t*length)
+        pencil.setAttribute('transform','translate('+point.x+' '+point.y+')')
+        path.style.strokeDashoffset=(1-t)*length
+        btn.frame=requestAnimationFrame(trace)
+      }
+      btn.frame=requestAnimationFrame(trace)
+    })
+    watcher.observe(btn)
+  }
   btn.onclick=()=>{filter(category);jump('#projects')}
   $('.cards').append(btn)
 })

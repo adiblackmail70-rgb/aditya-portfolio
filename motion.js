@@ -8,38 +8,15 @@ const move=(el,x,y,r=0,s=1)=>{el.style.transform='translate3d('+x+'px,'+y+'px,0)
 const cards=all('.service'), heroLayers=all('.scene img'), main=$('#about p')
 main.innerHTML=main.textContent.split(' ').map(w=>'<span>'+w+'</span>').join(' ')
 const words=all('#about span')
-// Entry time in the archive, travel length, horizontal position, width, project and image.
-// The folders pass between the three lanes of artwork.
-const layers=[
- [0,2.7,5,20,3,0],[.18,2.25,84,10],[.85,2.6,44,27,1,1],
- [1.02,2.25,1,10],[1.38,2.8,21,19,5,0],[2.21,2.85,70,28,9,0],
- [2.5,2.18,42,14],[3.36,2.68,5,24,6,0],[3.92,2.92,43,25,4,0],
- [4.14,2.1,87,12],[5,2.16,20,9],[5.39,2.96,68,28,0,1],
- [5.88,2.56,17,20,7,0],[6.06,2.6,1,10],[6.96,2.44,5,23,13,0],
- [7.21,2.54,39,21,2,1],[7.57,2.54,70,21,8,0],[8.39,2.2,85,13],
- [8.6,2.3,4,9],[9.02,2.79,24,23,1,0],[9.36,2.64,67,27,0,0],
- [10.23,2.15,77,13],[10.65,2.38,6,19,15,0],[10.95,2.7,42,23,13,1]
-].map(([start,duration,x,w,id,n],i)=>{
-  const folder=id===undefined
-  const el=document.createElement(folder?'i':'button')
-  el.className='fly'+(folder?' folder':'')
-  const mw=folder?18:w*1.61
-  el.style.cssText='--x:'+x+'%;--w:'+w+'vw;--mx:'+Math.min(x,99-mw)+'%;--mw:'+mw+'vw'
-  if(!folder){
-    const [name,,,images]=projects[id]
-    if(id===0||id===9){
-      el.classList.add('pack')
-      const colors=id===9?['#ffa99a','#e60e56']:n?['#c2ec44','#22813b']:['#ffcc26','#fa4e06']
-      el.style.setProperty('--light',colors[0])
-      el.style.setProperty('--deep',colors[1])
-      el.innerHTML='<b>'+name+'</b>'
-    }
-    el.innerHTML+='<img src="'+file(images[n])+'" alt="'+name+'">'
-    el.onclick=()=>gallery(id,n)
-    el.setAttribute('aria-label','Open '+name)
-  }
-  $('#archive .pin').append(el)
-  return {el,start,duration,folder,i}
+
+const archiveItems=[[3,0],[1,1],[5,0],[9,0],[6,0],[4,0],[0,1],[7,0],[13,0],[2,1],[8,0],[1,0],[0,0],[15,0],[13,1],[4,1]]
+archiveItems.forEach(([id,n],i)=>{
+ const [name,,,images]=projects[id]
+ const el=document.createElement('button')
+ el.className='folio'
+ el.innerHTML='<span>'+String(i+1).padStart(2,'0')+' /</span><img loading="lazy" alt="" src="'+file(images[n])+'"><strong>'+name+' ↗</strong>'
+ el.onclick=()=>gallery(id,n)
+ $('#archive .pin').append(el)
 })
 const figma='<svg viewBox="0 0 60 90"><path fill="#f24e1e" d="M30 0H15a15 15 0 000 30h15Z"/><path fill="#ff7262" d="M30 0h15a15 15 0 010 30H30Z"/><path fill="#a259ff" d="M30 30H15a15 15 0 000 30h15Z"/><circle cx="45" cy="45" r="15" fill="#1abcfe"/><path fill="#0acf83" d="M30 60H15a15 15 0 1015 15Z"/></svg>'
 const toolkit=[
@@ -59,12 +36,20 @@ const toolkit=[
   const el=document.createElement('button')
   el.className='tool'
   el.setAttribute('aria-label',label+' · view skills')
-  el.style.top=y+'%'
   el.innerHTML='<b class="'+(label.length>5?'small':label.length>2?'word':'')+'" style="background:'+bg+';color:'+fg+'">'+(label==='Figma'?figma:label)+'</b>'
   el.onclick=()=>resume(true)
   $('.desk').append(el)
   return {el,x,y,r,i}
 })
+if(!reduced.matches){
+ const reveal=new IntersectionObserver(entries=>entries.forEach(({target,isIntersecting})=>{
+   if(isIntersecting){
+     target.animate([{opacity:0,transform:'translateY(16px) scale(.94)'},{opacity:1,transform:'none'}],{duration:520,easing:'ease-out'})
+     reveal.unobserve(target)
+   }
+ }))
+ all('.folio,.tool,.service').forEach(el=>reveal.observe(el))
+}
 const sections=all('header,main section,footer')
 const refs=Object.fromEntries(sections.map(el=>[el.id||'footer',el]))
 const metrics={}
@@ -74,11 +59,9 @@ const heights=()=>{for(const [key,el] of Object.entries(refs)){
 }}
 let H=0,W=0,mouseX=0,mouseY=0
 function measure(){
-  H=$('#archive .pin').offsetHeight||innerHeight
+  H=innerHeight
   W=document.documentElement.clientWidth
   heights()
-  for(const item of layers)item.height=item.el.offsetHeight
-  for(const t of toolkit)t.el.style.left=(compact.matches?t.x*.86:t.x)+'%'
   draw()
 }
 const palettes=[[247,245,237],[255,255,255],[16,17,32],[255,144,32],[247,245,237]]
@@ -105,34 +88,8 @@ function draw(){
   const progress=phase(top('about'),.88,.26)
   words.forEach((w,i)=>w.style.opacity=.13+.87*clamp(progress*5-i/words.length*4)*1)
   $('.bio').style.opacity=phase(progress,.4,.85)
-  const s=W<=740?0.6:pin('services')
-  move($('#services h2'),0,-H*.35*ease(phase(s,.6,1)))
-  cards.forEach((el,i)=>{
-    const t=phase(s,[.12,0,.09,.055][i],.59)
-    const lift=ease(phase(s,.62,1))
-    const entrance=(1-t)**2
-    const dy=entrance*.72-lift*(small?.09:.155)+Math.sin(t*Math.PI*2)*.023
-    const r=mix([23,-19,25,-18][i],[-9,6,-5,7][i],ease(t))+lift*[5,-10,9,-11][i]
-    move(el,(i-1.5)*entrance*W*.06,(dy+[.013,-.024,.022,-.01][i])*H,r)
-  })
-  const time=pin('archive')*13.8
-  layers.forEach(({el,start,duration,height,folder,i})=>{
-    const t=phase(time,start,start+duration)
-    const active=t>0&&t<1
-    el.style.visibility=active?'visible':'hidden'
-    if(!active)return
-    move(el,Math.sin(t*Math.PI*1.3+i)*W*.012,mix(H+10,-height-15,t),folder?mix(-24,24,t)*(i%2?-1:1):0)
-  })
-  toolkit.forEach(({el,y:percent,r,i})=>{
-    const pos=toolsTop+percent*.01*metrics.tools.h/H
-    const t=phase(pos,1.14,.54)
-    const flight=(1-t)**2
-    const drift=phase(pos,.43,-.35)
-    move(el,(flight*(i%2?-.12:.14)+Math.sin(i+drift*4)*.022)*W,H*(flight*.29-.09*drift+.017*Math.sin(t*7+i)),r+(i%2?-1:1)*(flight*60+drift*21))
-  })
   const p=top('projects')
-  const travel=.96*ease(phase(p,.13,.96))-.25*ease(phase(p,-.04,-.36))
-  move($('#projects h2'),W*travel,0)
+  move($('#projects h2'),0,24*ease(phase(p,.5,1)))
   $('.grid').style.translate='0 '+(1-ease(phase(p,.78,.22)))*.14*H+'px'
   $('#contact').style.color=color([255,137,23],[59,31,12],sunset)
   $('#contact h2').style.translate='0 '+(1-sunset)*.08*H+'px'
@@ -174,9 +131,8 @@ function timeline(){
   const {about,services,archive,tools,projects,interfaces,posts,cv,contact}=metrics
   const last=document.documentElement.scrollHeight-innerHeight
   return [[0,0],[1,0],[2,about.y-.16*H],[3.2,about.y-.1*H],
-    [3.95,services.y+Math.min(.16*H,services.h*.1)],[5,services.y+Math.max(0,services.h-H)*.6],[6,services.y+Math.max(0,services.h-H)],
-    [7,archive.y-(W<=740?.35:.72)*H],[8,archive.y],[21.75,tools.y-H],[22.8,tools.y],
-    [24,tools.y+.19*tools.h],[25.9,projects.y-1.07*H],[27,projects.y-.8*H],[28.2,projects.y-.22*H],
+    [4,services.y-.08*H],[7,services.y+Math.max(0,services.h-H)],
+    [9,archive.y],[20,tools.y-H],[22,tools.y],[26,Math.max(tools.y,projects.y-H)],
     [29,projects.y+.02*H],[30.3,interfaces.y-.82*H],
     [31.6,interfaces.y],[33,interfaces.y+Math.max(0,interfaces.h-H)],
     [34.4,posts.y],[35.6,posts.y],[37.9,posts.y+Math.max(0,posts.h-H)],
