@@ -156,9 +156,9 @@ function measure(){
 }
 const palettes=[[247,245,237],[255,255,255],[16,17,30]]
 function color(a,b,t){return 'rgb('+a.map((v,i)=>Math.round(mix(v,b[i],t))).join(',')+')'}
-function draw(){
+function draw(position){
   if(reduced.matches||!H)return
-  const y=scrollY, small=compact.matches
+  const y=position??scrollY, small=compact.matches
   const top=key=>(metrics[key].y-y)/H
   const pin=key=>clamp(-top(key)/(metrics[key].h/H-1))
   const toolsTop=top('tools')
@@ -180,7 +180,7 @@ function draw(){
   words.forEach((w,i)=>w.style.opacity=.22+.78*ease(clamp(progress*5-i/words.length*4)))
   $('.bio').style.opacity=phase(progress,.4,.85)
   }
-  if(top("services")<1.1&&top("archive")>-.1){
+  if(W>740&&top("services")<1.1&&top("archive")>-.1){
   const s=W<=740?0.6:pin('services')
   move($('#services h2'),0,-H*.035*ease(phase(s,.6,1)))
   cards.forEach((el,i)=>{
@@ -212,12 +212,14 @@ function draw(){
     const angle=r*.36+flight*r*.82+wave*3
     const a=Math.abs(angle)*Math.PI/180
     const size=1-flight*.62
+    if(arrival===0){el.style.opacity=0;return null}
     el.style.opacity=arrival
     return {el,w,h,angle,size,limit:1,x:x+dx*flight+wave*w*.045*arrival,
       y:cy+dy*flight-w*.06*drift,
       rx:(w*Math.cos(a)+h*Math.sin(a))*size/2,
       ry:(w*Math.sin(a)+h*Math.cos(a))*size/2}
   })
+  .filter(Boolean)
   // Reserve clearance around rotated corners, including the idle bob.
   flights.forEach((a,i)=>{
     for(let j=0;j<i;j++){
@@ -242,7 +244,11 @@ function draw(){
 let smooth, frame=0
 const queue=()=>{if(!frame)frame=requestAnimationFrame(()=>{frame=0;draw()})}
 let destination=null, navigationFrame=0
-function clearDestination(){cancelAnimationFrame(navigationFrame);destination=null;document.body.classList.remove('travelling')}
+function clearDestination(){
+  cancelAnimationFrame(navigationFrame)
+  destination=null
+  document.body.classList.remove('travelling')
+}
 for(const event of ['wheel','touchstart','keydown','pointerdown']){
   addEventListener(event,clearDestination,{passive:true})
 }
@@ -262,7 +268,7 @@ function jump(selector){
   if(Math.abs(delta)<1){clearDestination();return}
   destination=target
   revealDestination(target)
-  document.body.classList.toggle("travelling",Math.abs(delta)>H*2)
+  document.body.classList.add('travelling')
   const duration=Math.min(2450,620+430*Math.sqrt(Math.abs(delta)/Math.max(H,1)))
   let last=performance.now(), elapsed=0, previous=0, position=scrollY
   function travel(now){
@@ -276,7 +282,7 @@ function jump(selector){
     position+=(goal-position)*(progress-previous)/(1-previous)
     previous=progress
     window.scrollTo(0,position)
-    if(t<1)draw()
+    if(t<1)draw(position)
     if(t<1)navigationFrame=requestAnimationFrame(travel)
     else {smooth.reset();clearDestination();draw()}
   }
@@ -312,7 +318,7 @@ all("#archive .fly img").forEach(img=>observer.observe(img))
 addEventListener('load',measure)
 document.fonts.ready.then(measure)
 // Prepare the small preview images before a long jump reaches the gallery.
-const previews=all('.fly img,.grid img,.desk img,.designs img')
+const previews=[...all('.grid img'),...all('.desk img'),...all('.fly img,.designs img')]
 let nextPreview=0
 async function preparePreview(){
  while(nextPreview<previews.length){

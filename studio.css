@@ -102,7 +102,14 @@ header h1,.scene,.intro{animation:none}
 
 #contact h2 .beat{padding-bottom:.07em;margin-bottom:-.07em}
 
-.travelling :is(.pack img,.cover img,.app-icon){filter:none}
+.travelling .grid .cover div img,.travelling .pack img,.travelling .scene .app-icon{filter:none}
+.travelling .grid .cover,.travelling .case-art{contain:paint}
+.travelling .grid,.travelling .cover div{will-change:transform}
+.travelling #tools .tool{box-shadow:none;transition:none}
+.travelling .grid .cover div img{transition:none}
+
+.travelling .scene .portrait{will-change:translate}
+
 
 
 .travelling :is(.pin,.grid,.designs,.desk){isolation:isolate;contain:paint}
