@@ -225,11 +225,6 @@ function draw(position){
   })
   for(const a of flights)move(a.el,a.x,a.y,a.angle,a.size*Math.max(0,a.limit))
   }
-  if(top('projects')<1.2&&top('interfaces')>-.2){
-  const p=top('projects')
-  move($('#projects h2'),0,18*ease(phase(p,.4,1)))
-  $('.grid').style.translate='0 '+(1-ease(phase(p,.78,.22)))*.14*H+'px'
-  }
   $('.signature').style.translate='0 '+(1-end)*60+'px'
 }
 
@@ -359,7 +354,7 @@ updateDock()
 let revealDestination=()=>{}
 // Replay when a section returns to the viewport, including newly filtered cards.
 if(!reduced.matches){
- const targets='header h1,.intro,.scene,.specialties,.about-links,.service,main h2,.section-label,.filters,.filters-row,.cover,.grid>.case-art,.designs article,.designs h3,.designs p,.filters button,#more,.case-actions,.roles details,#cv .about-links,#contact p,#contact a,.links>*,.signature,.bottom'
+ const targets='header h1,.intro,.scene,.specialties,.about-links,.service,main h2,.section-label,.filters,.filters-row,.designs h3,.designs p,#more,.roles details,.links>*,.signature,.bottom'
  const running=new WeakMap()
  const lift=(node,delay=0,x=0,y=22,duration=660)=>{
    running.get(node)?.cancel()
@@ -381,41 +376,24 @@ if(!reduced.matches){
        el.querySelectorAll('summary>*').forEach((part,i)=>lift(part,delay+i*90,-24,8))
        continue
      }
-     if(el.matches('#contact p,#contact a')){
-       lift(el,el.matches('a')?370:190,0,24,740)
-       continue
-     }
-     if(el.matches('.designs h3,.designs p,.case-actions,.section-label')){
-       lift(el,70,0,18)
-       continue
-     }
-     if(el.matches('.designs article')){
-       lift(el,0,0,24)
-       el.querySelectorAll('.mobile,.laptop').forEach((device,i)=>{
-         running.get(device)?.cancel()
-         running.set(device,device.animate([{opacity:0,translate:'0 22%',scale:'.88'},{opacity:1,translate:'0 0',scale:'1'}],{duration:860,delay:90+i*110,easing:'cubic-bezier(.18,.8,.2,1)',fill:'backwards'}))
-       })
+     if(el.matches('.designs h3,.designs p,.section-label')){
+       lift(el,40,0,12)
        continue
      }
      const heading=el.matches('h1,h2,.signature')
-     const tile=el.matches('.cover,.designs article,.grid>.case-art')
-     const side=el.matches(':nth-child(even)')?1:-1
      if(heading){
        const finale=el.matches('#contact h2')
-       if(finale)el.classList.add('entering')
+       if(finale){el.classList.add('entering');continue}
        el.querySelectorAll('.beat').forEach((word,i)=>{
          word.getAnimations().forEach(a=>a.cancel())
-         word.animate([{opacity:.08,transform:'translateY('+(finale?'.36em':'.13em')+')'},{opacity:1,transform:'translateY(0)'}],{
-           duration:finale?820:610,delay:(finale?120:85)*i,easing:'ease-out',fill:'backwards'
+         word.animate([{opacity:.08,transform:'translateY('+'.13em'+')'},{opacity:1,transform:'translateY(0)'}],{
+           duration:610,delay:85*i,easing:'ease-out',fill:'backwards'
          })
        })
        continue
      }
-     const frames=tile?[{opacity:0,transform:'perspective(950px) translateY(38px) rotateX(22deg) rotateZ('+side*5+'deg) scale(.86)'},{opacity:1,transform:'perspective(950px) translateY(-4px) rotateX(0deg) scale(1)',offset:.78},{opacity:1,transform:'none'}]:
-       [{opacity:0,scale:'.95'},{opacity:1,scale:'1'}]
      const delay=Math.min(order++,3)*55
-     running.set(el,el.animate(frames,{duration:tile?700:520,delay,easing:'cubic-bezier(.22,.74,.26,1)',fill:'backwards'}))
-     if(tile)el.querySelectorAll('img').forEach((img,k)=>img.animate([{opacity:0,translate:(k?-12:12)+'% 18%',scale:'.76'},{opacity:1,translate:'0 0',scale:'1'}],{duration:850,delay:delay+120+k*100,fill:'backwards',easing:'cubic-bezier(.18,.83,.27,1.12)'}))
+     running.set(el,el.animate([{opacity:0,scale:'.95'},{opacity:1,scale:'1'}],{duration:520,delay,easing:'cubic-bezier(.22,.74,.26,1)',fill:'backwards'}))
    }
  },{rootMargin:'0px 0px -3% 0px'})
  revealDestination=target=>{
@@ -425,11 +403,5 @@ if(!reduced.matches){
      arrivals.observe(el)
    })
  }
- const watch=()=>all(targets).forEach(el=>arrivals.observe(el))
- watch()
- const changes=new MutationObserver(records=>{
-   for(const record of records)record.removedNodes.forEach(el=>{if(el.nodeType===1)arrivals.unobserve(el)})
-   watch()
- })
- for(const el of all('.grid'))changes.observe(el,{childList:true})
+ all(targets).forEach(el=>arrivals.observe(el))
 }
