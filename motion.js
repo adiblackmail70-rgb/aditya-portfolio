@@ -34,7 +34,7 @@ const layers=[
       el.style.setProperty('--deep',colors[1])
       el.innerHTML='<b>'+name+'</b>'
     }
-    el.innerHTML+='<img src="'+file(images[n])+'" alt="'+name+'">'
+    el.innerHTML+='<img src="'+'thumbs/'+images[n]+'.webp'+'" alt="'+name+'">'
     el.onclick=()=>gallery(id,n)
     el.setAttribute('aria-label','Open '+name)
   }
@@ -159,7 +159,7 @@ function draw(){
   const tint=night===0?color(palettes[0],palettes[1],ease(phase(top('archive'),1,0))):
     sunset===0?color(palettes[1],palettes[2],night):
     end===0?color(palettes[2],palettes[3],sunset):color(palettes[3],palettes[4],end)
-  document.documentElement.style.setProperty('--bg',tint)
+  document.body.style.backgroundColor=tint
   if(y<metrics.home.h+H){
     $('h1').style.translate='0 '+y*.17+'px'
     heroLayers.forEach((el,i)=>{
@@ -168,8 +168,8 @@ function draw(){
     })
   }
   if(top('about')<1.1&&top('about')>-1){
-  const progress=phase(top('about'),1,.58)
-  words.forEach((w,i)=>w.style.opacity=.38+.62*clamp(progress*5-i/words.length*4)*1)
+  const progress=phase(top('about'),.98,.38)
+  words.forEach((w,i)=>w.style.opacity=.22+.78*ease(clamp(progress*5-i/words.length*4)))
   $('.bio').style.opacity=phase(progress,.4,.85)
   }
   if(top("services")<1.1&&top("archive")>-.1){
@@ -234,14 +234,44 @@ function draw(){
 
 let smooth, tour=null, frame=0
 const queue=()=>{if(!frame)frame=requestAnimationFrame(()=>{frame=0;draw()})}
+let destination=null
+function clearDestination(){destination=null;document.body.classList.remove('travelling')}
+for(const event of ['wheel','touchstart','keydown','pointerdown']){
+  addEventListener(event,clearDestination,{passive:true})
+}
 function jump(selector){
+  const target=$(selector)
+  if(!target)return
   heights()
-  if(smooth){smooth.resize();smooth.scrollTo(selector,{immediate:Math.abs($(selector).getBoundingClientRect().top)>H*2,duration:.72,offset:selector==="#home"?0:-dock.getBoundingClientRect().bottom-14})}
-  else window.scrollTo(0,$(selector).getBoundingClientRect().top+scrollY-dock.getBoundingClientRect().bottom-14)
+  const offset=selector==='#home'?0:-Math.ceil(dock.getBoundingClientRect().bottom+14)
+  const delta=target.getBoundingClientRect().top+offset
+  if(!smooth){
+    window.scrollTo({top:scrollY+delta,behavior:reduced.matches?'instant':'smooth'})
+    return
+  }
+  smooth.resize()
+  destination=target
+  document.body.classList.toggle("travelling",Math.abs(delta)>H*2)
+  smooth.scrollTo(target,{
+    offset,
+    duration:Math.min(2.65,.62+.47*Math.sqrt(Math.abs(delta)/Math.max(H,1))),
+    easing:t=>(1-Math.cos(Math.PI*t))/2,
+    onComplete:clearDestination
+  })
 }
 if(!reduced.matches && window.Lenis){
-  smooth=new Lenis({autoRaf:true,lerp:.092,smoothWheel:true,anchors:false})
+  smooth=new Lenis({autoRaf:false,lerp:.092,smoothWheel:true,anchors:false})
   smooth.on('scroll',draw)
+  // Keep a slow image decode from skipping a large part of a navigation tween.
+  let previous=performance.now(), clock=previous
+  function advance(now){
+    const elapsed=Math.max(0,now-previous)
+    previous=now
+    clock+=destination?Math.min(elapsed,42):elapsed
+    smooth.raf(clock)
+    requestAnimationFrame(advance)
+  }
+  requestAnimationFrame(advance)
 }
 all('[data-jump]').forEach(a=>a.onclick=e=>{
   e.preventDefault()
@@ -365,16 +395,17 @@ if(!reduced.matches){
    for(const entry of entries){
      const el=entry.target
      if(!entry.isIntersecting){running.get(el)?.cancel();continue}
+     // Keep passing sections visible without starting a queue of card effects.
+     if(destination&&!destination.contains(el)&&!el.closest('footer'))continue
      const heading=el.matches('h1,h2,.signature')
      const tile=el.matches('.cover,.designs article,.grid>.case-art')
      const side=el.matches(':nth-child(even)')?1:-1
      if(heading){
        el.querySelectorAll('.beat').forEach((word,i)=>{
          word.getAnimations().forEach(a=>a.cancel())
-         word.animate([
-           {opacity:0,transform:'translate3d(0,.55em,0) rotate(4deg)',clipPath:'inset(0 0 95% 0)'},
-           {opacity:1,transform:'translate3d(0,0,0) rotate(0)',clipPath:'inset(-25% -25% -25% -25%)'}
-         ],{duration:560,delay:i*65,easing:'cubic-bezier(.18,.78,.22,1)',fill:'backwards'})
+         word.animate([{opacity:.08},{opacity:1}],{
+           duration:490,delay:85*i,easing:'ease-out',fill:'backwards'
+         })
        })
        continue
      }

@@ -101,3 +101,6 @@ header h1,.scene,.intro,#play{animation:none}
 
 #contact{background:var(--orange)}
 #contact h2 .beat{padding-bottom:.07em;margin-bottom:-.07em}
+
+.travelling :is(.pack img,.cover img,.app-icon){filter:none}
+
