@@ -110,7 +110,7 @@ function layoutArchive(){
     track.style.setProperty('--lean',(folder?12:4)*(item.i%2?1:-1)+'deg')
     if(el.classList.contains('pack'))el.querySelector('b').style.fontSize=size*.29+'px'
   }
-  $('#archive').style.height=(Math.max(...ends)+H*.62)+'px'
+  $('#archive').style.height=(Math.max(...ends)+H*.35)+'px'
 }
 // Independent resting centres and launch sides in the toolkit canvas.
 const widePaths=[[11,19,-1],[31,30,-1],[49,12,1],[68,24,1],[89,15,1],[17,56,-1],[45,51,-1],[78,52,1],[11,84,-1],[36,79,-1],[59,87,1],[86,81,1]]
@@ -154,19 +154,19 @@ function measure(){
   layoutTools()
   draw()
 }
-const palettes=[[247,245,237],[255,255,255],[16,17,32],[255,144,32],[247,245,237]]
+const palettes=[[247,245,237],[255,255,255],[16,17,30]]
 function color(a,b,t){return 'rgb('+a.map((v,i)=>Math.round(mix(v,b[i],t))).join(',')+')'}
 function draw(){
   if(reduced.matches||!H)return
   const y=scrollY, small=compact.matches
   const top=key=>(metrics[key].y-y)/H
   const pin=key=>clamp(-top(key)/(metrics[key].h/H-1))
-  const toolsTop=top('tools'), contactTop=top('contact')
-  const night=ease(phase(toolsTop,.97,.52)),sunset=ease(phase(contactTop,.83,.29))
+  const toolsTop=top('tools')
+  const night=ease(phase(toolsTop,1.2,.69))
+  $('#archive h2').style.opacity=.62*(1-night)
   const end=ease(phase(top('footer'),.99,.61))
   const tint=night===0?color(palettes[0],palettes[1],ease(phase(top('archive'),1,0))):
-    sunset===0?color(palettes[1],palettes[2],night):
-    end===0?color(palettes[2],palettes[3],sunset):color(palettes[3],palettes[4],end)
+    color(palettes[1],palettes[2],night)
   if(document.body.style.backgroundColor!==tint)document.body.style.backgroundColor=tint
   if(y<metrics.home.h+H){
     $('h1').style.translate='0 '+y*.17+'px'
@@ -236,8 +236,6 @@ function draw(){
   move($('#projects h2'),0,18*ease(phase(p,.4,1)))
   $('.grid').style.translate='0 '+(1-ease(phase(p,.78,.22)))*.14*H+'px'
   }
-  $('#contact').style.color=color([255,137,23],[59,31,12],sunset)
-  $('#contact h2').style.translate='0 '+(1-sunset)*.08*H+'px'
   $('.signature').style.translate='0 '+(1-end)*60+'px'
 }
 
@@ -263,6 +261,7 @@ function jump(selector){
   smooth.resize()
   if(Math.abs(delta)<1){clearDestination();return}
   destination=target
+  revealDestination(target)
   document.body.classList.toggle("travelling",Math.abs(delta)>H*2)
   const duration=Math.min(2450,620+430*Math.sqrt(Math.abs(delta)/Math.max(H,1)))
   let last=performance.now(), elapsed=0, previous=0, position=scrollY
@@ -349,25 +348,57 @@ addEventListener('scroll',updateDock,{passive:true})
 addEventListener('resize',updateDock)
 updateDock()
 
+let revealDestination=()=>{}
 // Replay when a section returns to the viewport, including newly filtered cards.
 if(!reduced.matches){
- const targets='header h1,.intro,.scene,.specialties,.about-links,.service,main h2,.section-label,.filters,.filters-row,.cover,.grid>.case-art,.designs article,.filters button,#more,.case-actions,.roles details,#cv .about-links,#contact p,#contact a,.links>*,.signature,.bottom'
+ const targets='header h1,.intro,.scene,.specialties,.about-links,.service,main h2,.section-label,.filters,.filters-row,.cover,.grid>.case-art,.designs article,.designs h3,.designs p,.filters button,#more,.case-actions,.roles details,#cv .about-links,#contact p,#contact a,.links>*,.signature,.bottom'
  const running=new WeakMap()
+ const lift=(node,delay=0,x=0,y=22,duration=660)=>{
+   running.get(node)?.cancel()
+   running.set(node,node.animate([{opacity:0,transform:'translate3d('+x+'px,'+y+'px,0)'},{opacity:1,transform:'translate3d(0,0,0)'}],{duration,delay,easing:'cubic-bezier(.18,.78,.22,1)',fill:'backwards'}))
+ }
+ all('.roles details').forEach(row=>row.addEventListener('toggle',()=>{
+   if(row.open)lift(row.querySelector('p'),0,0,-10,420)
+ }))
  const arrivals=new IntersectionObserver(entries=>{
    let order=0
    for(const entry of entries){
      const el=entry.target
-     if(!entry.isIntersecting){running.get(el)?.cancel();continue}
+     if(!entry.isIntersecting){running.get(el)?.cancel();el.classList.remove('entering');continue}
      // Keep passing sections visible without starting a queue of card effects.
-     if(destination&&!destination.contains(el)&&!el.closest('footer'))continue
+     if(destination&&!destination.contains(el))continue
+     if(el.matches('.roles details')){
+       el.classList.add('entering')
+       const delay=Math.min(order++,3)*85
+       el.querySelectorAll('summary>*').forEach((part,i)=>lift(part,delay+i*90,-24,8))
+       continue
+     }
+     if(el.matches('#contact p,#contact a')){
+       lift(el,el.matches('a')?370:190,0,24,740)
+       continue
+     }
+     if(el.matches('.designs h3,.designs p,.case-actions,.section-label')){
+       lift(el,70,0,18)
+       continue
+     }
+     if(el.matches('.designs article')){
+       lift(el,0,0,24)
+       el.querySelectorAll('.mobile,.laptop').forEach((device,i)=>{
+         running.get(device)?.cancel()
+         running.set(device,device.animate([{opacity:0,translate:'0 22%',scale:'.88'},{opacity:1,translate:'0 0',scale:'1'}],{duration:860,delay:90+i*110,easing:'cubic-bezier(.18,.8,.2,1)',fill:'backwards'}))
+       })
+       continue
+     }
      const heading=el.matches('h1,h2,.signature')
      const tile=el.matches('.cover,.designs article,.grid>.case-art')
      const side=el.matches(':nth-child(even)')?1:-1
      if(heading){
+       const finale=el.matches('#contact h2')
+       if(finale)el.classList.add('entering')
        el.querySelectorAll('.beat').forEach((word,i)=>{
          word.getAnimations().forEach(a=>a.cancel())
-         word.animate([{opacity:.08},{opacity:1}],{
-           duration:490,delay:85*i,easing:'ease-out',fill:'backwards'
+         word.animate([{opacity:.08,transform:'translateY('+(finale?'.36em':'.13em')+')'},{opacity:1,transform:'translateY(0)'}],{
+           duration:finale?820:610,delay:(finale?120:85)*i,easing:'ease-out',fill:'backwards'
          })
        })
        continue
@@ -379,6 +410,13 @@ if(!reduced.matches){
      if(tile)el.querySelectorAll('img').forEach((img,k)=>img.animate([{opacity:0,translate:(k?-12:12)+'% 18%',scale:'.76'},{opacity:1,translate:'0 0',scale:'1'}],{duration:850,delay:delay+120+k*100,fill:'backwards',easing:'cubic-bezier(.18,.83,.27,1.12)'}))
    }
  },{rootMargin:'0px 0px -3% 0px'})
+ revealDestination=target=>{
+   // Re-arm visible items on a direct navigation request.
+   target.querySelectorAll(targets).forEach(el=>{
+     arrivals.unobserve(el)
+     arrivals.observe(el)
+   })
+ }
  const watch=()=>all(targets).forEach(el=>arrivals.observe(el))
  watch()
  const changes=new MutationObserver(records=>{

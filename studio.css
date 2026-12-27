@@ -99,7 +99,7 @@ a,button{-webkit-tap-highlight-color:transparent}
 h1 .beat,h2 .beat,.signature .beat{display:inline-block}
 header h1,.scene,.intro{animation:none}
 
-#contact{background:var(--orange)}
+
 #contact h2 .beat{padding-bottom:.07em;margin-bottom:-.07em}
 
 .travelling :is(.pack img,.cover img,.app-icon){filter:none}
@@ -132,4 +132,27 @@ header h1,.scene,.intro{animation:none}
   84%{opacity:1}
   100%{opacity:0;transform:translateX(calc(var(--side)*-22%)) rotate(calc(var(--side)*-16deg)) scale(.64)}
  }
+}
+
+/* Adjacent sections share one background through the archive and project work. */
+@media(prefers-reduced-motion:no-preference){
+ #tools,#projects,#interfaces{background:transparent}
+}
+:root{--blend:clamp(68px,12svh,144px)}
+#interfaces{padding-bottom:calc(var(--blend) + 28px);background-image:linear-gradient(to top,var(--paper),rgba(247,245,237,.91) calc(var(--blend)*.2),rgba(247,245,237,.09) calc(var(--blend)*.8),transparent var(--blend))}
+#cv{padding-top:clamp(30px,5svh,64px);padding-bottom:clamp(36px,6svh,76px)}
+#contact{color:#3b1f0c;background:linear-gradient(var(--paper),var(--orange) var(--blend),var(--orange) calc(100% - var(--blend)),var(--paper));padding-block:calc(var(--blend) + 24px)}
+#contact a{max-width:94vw}
+footer{background:var(--paper);padding-top:clamp(24px,4svh,48px)}
+.roles details{position:relative;border:0}
+.roles details:last-child{border-bottom:0}
+.roles details::before,.roles details:last-child::after{content:'';position:absolute;inset:0 0 auto;height:1px;background:#10111e38;transform-origin:left}
+.roles details:last-child::after{top:auto;bottom:0}
+@media(prefers-reduced-motion:no-preference){
+ .roles details.entering::before,.roles details.entering:last-child::after{animation:rule-in .8s cubic-bezier(.2,.7,.2,1) both}
+ @keyframes rule-in{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+ #contact h2{position:relative}
+ #contact h2::after{content:'';position:absolute;bottom:-.055em;right:1%;width:45%;height:.07em;border-top:.025em solid currentColor;border-radius:50%;transform-origin:left;transform:rotate(-2deg)}
+ #contact h2.entering::after{animation:sign-off .7s .52s cubic-bezier(.2,.7,.2,1) both}
+ @keyframes sign-off{from{transform:rotate(-2deg) scaleX(0)}to{transform:rotate(-2deg) scaleX(1)}}
 }
