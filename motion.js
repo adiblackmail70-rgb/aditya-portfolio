@@ -172,8 +172,8 @@ let smooth, tour=null, frame=0
 const queue=()=>{if(!frame)frame=requestAnimationFrame(()=>{frame=0;draw()})}
 function jump(selector){
   measure()
-  if(smooth){smooth.resize();smooth.scrollTo(selector,{duration:1.25})}
-  else $(selector).scrollIntoView()
+  if(smooth){smooth.resize();smooth.scrollTo(selector,{duration:1.1,offset:selector==="#home"?0:-82})}
+  else window.scrollTo(0,$(selector).getBoundingClientRect().top+scrollY-82)
 }
 if(!reduced.matches && window.Lenis){
   smooth=new Lenis({autoRaf:true,lerp:.092,smoothWheel:true,anchors:false})
@@ -181,6 +181,7 @@ if(!reduced.matches && window.Lenis){
 }
 all('a[href^="#"]').forEach(a=>a.onclick=e=>{
   e.preventDefault()
+  closeMenu()
   jump(a.hash)
 })
 addEventListener('pointermove',e=>{
@@ -262,4 +263,54 @@ for(const event of ['wheel','touchstart','pointerdown','keydown','click']){
     if(!tour||e.target.closest?.('#player')&&e.key!=='Escape')return
     stop()
   },{capture:true,passive:true})
+}
+
+const dock=$('#dock'), menu=$('#menu'), routes=all('#dock a')
+function closeMenu(){menu.setAttribute('aria-expanded','false')}
+menu.onclick=()=>menu.setAttribute('aria-expanded',menu.getAttribute('aria-expanded')!=='true')
+document.addEventListener('pointerdown',e=>{if(!dock.contains(e.target))closeMenu()})
+document.addEventListener('focusin',e=>{if(!dock.contains(e.target))closeMenu()})
+document.addEventListener('keydown',e=>{
+ if(e.key==='Escape'&&menu.getAttribute('aria-expanded')==='true'){closeMenu();menu.focus()}
+})
+let lastScroll=scrollY
+function updateDock(){
+ const y=scrollY
+ if(Math.abs(y-lastScroll)>6||y<80){
+   dock.classList.toggle('away',y>100&&y>lastScroll&&menu.getAttribute('aria-expanded')==='false')
+   lastScroll=y
+ }
+ const current=sections.filter(el=>metrics[el.id]?.y<=y+innerHeight*.32).pop()?.id
+ const key=({services:'about',tools:'archive'})[current]||current
+ for(const link of routes){
+   if(link.hash==='#'+key)link.setAttribute('aria-current','location')
+   else link.removeAttribute('aria-current')
+ }
+}
+addEventListener('scroll',updateDock,{passive:true})
+addEventListener('resize',updateDock)
+updateDock()
+
+// Replay when a section returns to the viewport, including newly filtered cards.
+if(!reduced.matches){
+ const targets='header h1,.intro,.scene,#play,.about-links,.service,main h2,.section-label,.filters,.filters-row,.cover,.grid>.case-art,.designs article,.insta,.post,.roles details,#cv .about-links,#contact p,#contact a,.links>*,.signature,.bottom'
+ const running=new WeakMap()
+ const arrivals=new IntersectionObserver(entries=>{
+   let order=0
+   for(const entry of entries){
+     const el=entry.target
+     if(!entry.isIntersecting){running.get(el)?.cancel();continue}
+     const heading=el.matches('h1,h2,.signature')
+     const start=heading?{clipPath:'inset(0 0 100% 0)',opacity:0}:{opacity:0,scale:'.94',filter:'blur(3px)'}
+     const end=heading?{clipPath:'inset(-12% -12% -12% -12%)',opacity:1}:{opacity:1,scale:'1',filter:'blur(0px)'}
+     running.set(el,el.animate([start,end],{duration:heading?820:650,delay:Math.min(order++,5)*85,easing:'cubic-bezier(.2,.75,.23,1)',fill:'backwards'}))
+   }
+ },{rootMargin:'0px 0px -3% 0px'})
+ const watch=()=>all(targets).forEach(el=>arrivals.observe(el))
+ watch()
+ const changes=new MutationObserver(records=>{
+   for(const record of records)record.removedNodes.forEach(el=>{if(el.nodeType===1)arrivals.unobserve(el)})
+   watch()
+ })
+ for(const el of all('.grid,.post-wall'))changes.observe(el,{childList:true})
 }
