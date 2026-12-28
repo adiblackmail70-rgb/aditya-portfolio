@@ -7,11 +7,11 @@
 <title>Aditya Sutar · UI/UX & Graphic Designer</title>
 <link rel="preload" href="GoogleSansFlex-full.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="icon" href="icons/figma.svg">
-<link rel="stylesheet" href="style.css?v=26">
+<link rel="stylesheet" href="style.css?v=27">
 <script defer src="lenis.min.js"></script>
-<script defer src="portfolio.js?v=26"></script>
-<script defer src="motion.js?v=26"></script>
-<link rel="stylesheet" href="studio.css?v=26">
+<script defer src="portfolio.js?v=27"></script>
+<script defer src="motion.js?v=27"></script>
+<link rel="stylesheet" href="studio.css?v=27">
 <script defer src="resume.js"></script>
 </head>
 <body>
@@ -20,7 +20,7 @@
   <button class="brand" data-jump="#home" aria-label="Aditya Sutar home">AS<span>.</span></button>
   <button id="menu" aria-controls="routes" aria-expanded="false"><i></i>Menu</button>
   <div id="routes" data-lenis-prevent>
-    <button data-jump="#about">About</button><button data-jump="#archive">Archive</button><button data-jump="#projects">Projects</button><button data-jump="#interfaces">Figma</button><button data-jump="#cv">Experience</button>
+    <button data-jump="#about">About</button><button data-jump="#archive">Archive</button><button data-jump="#projects">Projects</button><button data-jump="#motion">Motion</button><button data-jump="#interfaces">Figma</button><button data-jump="#cv">Experience</button>
   </div>
   <button class="pill orange" data-jump="#contact">Contact ↗</button>
 </nav>
@@ -54,6 +54,25 @@
     <div class="filters" role="group" aria-label="Choose a collection"></div>
     <div class="grid"></div>
     <button id="more" class="pill orange">View All Projects ↗</button>
+  </section>
+  <section id="motion" aria-labelledby="motion-title">
+    <h2 id="motion-title">Motion<span>✦</span></h2>
+    <div class="reel-stage"></div>
+    <div class="reel-nav">
+      <button aria-label="Previous video">←</button>
+      <div aria-live="polite"><strong></strong><small></small></div>
+      <button aria-label="Next video">→</button>
+    </div>
+    <div class="reel-strip" role="group" aria-label="Select a video"></div>
+    <dialog id="cinema" data-lenis-prevent aria-label="Motion player">
+      <button class="close" aria-label="Close player">×</button>
+      <video playsinline controls preload="none"></video>
+      <div class="reel-nav">
+        <button aria-label="Previous video">←</button>
+        <strong></strong>
+        <button aria-label="Next video">→</button>
+      </div>
+    </dialog>
   </section>
   <section id="interfaces">
     <div class="section-label">01 &nbsp; / &nbsp; UI & UX</div>

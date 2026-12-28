@@ -46,6 +46,7 @@ all('.bio').forEach(b=>b.onclick=()=>resume())
 all('dialog').forEach(d=>{
   d.querySelector('.close').onclick=()=>d.close()
   d.onclick=e=>{
+    if(d.id==='cinema'&&e.target!==d)return
     const r=d.getBoundingClientRect()
     if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)d.close()
   }
@@ -225,3 +226,73 @@ function openDesign(i,source){
 }
 all('[data-design]').forEach(el=>el.onclick=()=>openDesign(+el.dataset.design,el))
 
+
+// Motion uses the same sources as the client galleries, loading only on play.
+function setupReels(){
+  const stage=$('.reel-stage'),strip=$('.reel-strip'),player=$('#cinema'),video=$('#cinema video')
+  const reels=[[60,11],[92,32],[11,29],[65,10],[107,23],[94,53],[53,16],[82,33],[68,41],[23,30],[85,33],[66,6],[91,28],[59,20],[84,26],[67,5],[90,69],[83,38],[95,18]]
+  const total=reels.length,pad=n=>String(n).padStart(2,'0')
+  let current=0
+  const cards=reels.map(([id,seconds],index)=>{
+    const name=projects.find(p=>p[3].includes('clip-'+id))[0]
+    const time=Math.floor(seconds/60)+':'+pad(seconds%60)
+    const card=document.createElement('button'),tab=document.createElement('button')
+    const label=pad(index+1)+' · '+name+' · '+time
+    tab.setAttribute('aria-label',label)
+    tab.innerHTML='<img loading="lazy" decoding="async" alt="" src="thumbs/reel-'+id+'.webp">'
+    card.innerHTML=tab.innerHTML+'<i></i>'
+    if([53,65,66,67,68].includes(id))card.className='wide'
+    tab.onclick=()=>select(index)
+    card.onclick=()=>index===current?play():select(index)
+    stage.append(card)
+    strip.append(tab)
+    return {card,tab,id,name,time,label}
+  })
+  function select(index){
+    current=(index+total)%total
+    cards.forEach(({card,tab,label},i)=>{
+      const d=(i-current+total+9)%total-9,a=Math.abs(d)
+      const limit=innerWidth<700?1:innerWidth<1050?2:3
+      card.style.cssText='--offset:'+d*86+'%;--drop:'+a*6+'%;--tilt:'+d*6+'deg;--size:'+(1-a*.085)+';--alpha:'+(a>limit?0:1-a*.21)+';z-index:'+(9-a)
+      card.inert=a>limit
+      card.tabIndex=d?-1:0
+      card.setAttribute('aria-label',(d?'Select ':'Play ')+label)
+      for(const el of [card,tab])if(d)el.removeAttribute('aria-current');else el.setAttribute('aria-current','true')
+    })
+    const {name,time,label}=cards[current]
+    $('#motion>.reel-nav strong').textContent=name
+    $('#motion>.reel-nav small').textContent=pad(current+1)+' / '+total+'   ·   '+time
+    $('#cinema strong').textContent=name
+    video.setAttribute('aria-label',label)
+  }
+  function play(){
+    const id=cards[current].id
+    video.poster='thumbs/reel-'+id+'.webp'
+    video.src='work/clip-'+id+'.mp4'
+    if(!player.open)player.showModal()
+    video.play().catch(()=>{})
+  }
+  player.addEventListener('close',()=>{video.pause();video.removeAttribute('src');video.load()})
+  function step(dir){select(current+dir);if(player.open)play()}
+  all('.reel-nav').forEach(nav=>{
+    nav.firstElementChild.onclick=()=>step(-1)
+    nav.lastElementChild.onclick=()=>step(1)
+  })
+  $('#motion').addEventListener('keydown',e=>{
+    if(e.target===video||!['ArrowLeft','ArrowRight'].includes(e.key))return
+    e.preventDefault()
+    step(e.key==='ArrowLeft'?-1:1)
+    if(stage.contains(e.target))cards[current].card.focus({preventScroll:true})
+  })
+  let start,swiped=false
+  stage.onpointerdown=e=>{start=e.clientX;swiped=false}
+  stage.onpointercancel=()=>start=null
+  stage.onpointerup=e=>{
+    if(start!=null&&Math.abs(e.clientX-start)>35){swiped=true;step(e.clientX<start?1:-1)}
+    start=null
+  }
+  stage.addEventListener('click',e=>{if(swiped&&e.detail)e.stopPropagation();swiped=false},true)
+  window.addEventListener('resize',()=>select(current))
+  select(0)
+}
+setupReels()
