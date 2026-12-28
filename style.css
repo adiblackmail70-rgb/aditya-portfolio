@@ -63,7 +63,7 @@ h1{position:absolute;top:13%;width:100%;padding-right:.06em;font-size:min(30vw,4
 .fly{position:absolute;left:var(--x);width:var(--w);top:0;border-radius:.76vw;transition:scale .3s}
 .fly img{display:block;width:100%;border-radius:inherit}
 button.fly{box-shadow:0 10px 25px #2817040c}
-button.fly:hover{scale:1.08;z-index:4}
+button.fly:hover{z-index:4}
 .pack{aspect-ratio:4/5;display:grid;place-items:center;background:radial-gradient(at 66% 30%,var(--light),var(--deep));overflow:hidden}
 .pack b{position:absolute;top:1%;font:italic calc(var(--w)*.29) Display;color:#fff9;letter-spacing:-.085em}
 .pack img{position:relative;top:7%;width:82%;height:82%;object-fit:contain;filter:drop-shadow(6px 15px 10px #38180b42)}
