@@ -7,11 +7,11 @@
 <title>Aditya Sutar · UI/UX & Graphic Designer</title>
 <link rel="preload" href="GoogleSansFlex-full.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="icon" href="icons/figma.svg">
-<link rel="stylesheet" href="style.css?v=28">
+<link rel="stylesheet" href="style.css?v=29">
 <script defer src="lenis.min.js"></script>
-<script defer src="portfolio.js?v=28"></script>
-<script defer src="motion.js?v=28"></script>
-<link rel="stylesheet" href="studio.css?v=28">
+<script defer src="portfolio.js?v=29"></script>
+<script defer src="motion.js?v=29"></script>
+<link rel="stylesheet" href="studio.css?v=29">
 <script defer src="resume.js"></script>
 </head>
 <body>
@@ -54,6 +54,15 @@
     <div class="filters" role="group" aria-label="Choose a collection"></div>
     <div class="grid"></div>
     <button id="more" class="pill orange">View All Projects ↗</button>
+    <div class="collections">
+      <div class="stores">
+        <article><h3>App Store</h3><div id="ios-art"></div></article>
+        <article><h3>Play Store</h3><div id="android-art"></div></article>
+      </div>
+      <article><h3>Thumbnails</h3><div id="thumbnail-art"></div></article>
+      <article><h3>Logos</h3><div id="logo-art"></div></article>
+      <article><h3>Other Work</h3><div id="other-art"></div></article>
+    </div>
   </section>
   <section id="motion" aria-labelledby="motion-title">
     <h2 id="motion-title">Motion<span>✦</span></h2>
@@ -64,6 +73,8 @@
       <button aria-label="Next video">→</button>
     </div>
     <div class="reel-strip" role="group" aria-label="Select a video"></div>
+    <button class="auto-switch" aria-pressed="true">Pause previews</button>
+    <article class="collections"><h3>Logo Animations</h3><div id="logo-films"></div></article>
     <dialog id="cinema" data-lenis-prevent aria-label="Motion player">
       <button class="close" aria-label="Close player">×</button>
       <video playsinline controls preload="none"></video>
@@ -77,19 +88,9 @@
   <section id="interfaces">
     <div class="section-label">01 &nbsp; / &nbsp; UI & UX</div>
     <h2>Designed in Figma</h2>
-    <div class="designs">
-      <article><button class="case-art facility" data-design="0" aria-label="View BFMS website screens"><span class="laptop"><span><img src="frames/bfms1.webp" alt="BFMS homepage"></span></span></button>
-        <h3>BFMS</h3><p>A facility management website, from the homepage to the company story and workplace services.</p>
-        <div class="case-actions"><button data-design="0">View 5 screens</button><a href="https://www.figma.com/design/YFesYXZT5xFFJFNtHGUoJe/BFMS?node-id=0-1" target="_blank" rel="noopener">Open in Figma ↗</a></div>
-      </article>
-      <article><button class="case-art cargo" data-design="1" aria-label="View Cargo Compare mobile screens">
-        <span class="mobile"><img src="frames/cargo1.webp" alt="Intercity delivery onboarding"></span>
-        <span class="mobile"><img src="frames/cargo2.webp" alt="Choose pickup and drop-off options"></span>
-        <span class="mobile"><img src="frames/cargo3.webp" alt="Orders in transit"></span>
-      </button>
-        <h3>Cargo Compare</h3><p>A mobile booking flow for intercity deliveries, from first launch to tracking an order.</p>
-        <div class="case-actions"><button data-design="1">View 3 screens</button><a href="https://www.figma.com/design/4nAzMJ8phD2KfZyepUwpTw/CARGO-COMPARE?node-id=3750-27239" target="_blank" rel="noopener">Open in Figma ↗</a></div>
-      </article>
+    <div class="fig-links">
+      <a href="https://www.figma.com/design/YFesYXZT5xFFJFNtHGUoJe/BFMS?node-id=0-1" target="_blank" rel="noopener">BFMS ↗</a>
+      <a href="https://www.figma.com/design/4nAzMJ8phD2KfZyepUwpTw/CARGO-COMPARE?node-id=3750-27239" target="_blank" rel="noopener">Cargo Compare ↗</a>
     </div>
   </section>
   <section id="cv">
@@ -156,12 +157,6 @@
     <h3 id="education">Education</h3>
     <dl><dt>2022 – 2025</dt><dd>Bachelor of Computer Science, Vivekanand College, Shivaji University, Kolhapur</dd><dt>2022</dt><dd>HSC · Gokhale College, Kolhapur</dd><dt>2020</dt><dd>SSC · Adarsh Prashala, Kolhapur</dd></dl>
   </div></div>
-</dialog>
-<dialog id="fig-view" data-lenis-prevent aria-label="Figma design preview">
-  <button class="close" aria-label="Close preview">×</button>
-  <h3></h3><div id="canvas"><img alt=""></div>
-  <div class="paging"><button aria-label="Previous screen">←</button><span aria-live="polite"></span><button aria-label="Next screen">→</button></div>
-  <a target="_blank" rel="noopener">Open in Figma ↗</a>
 </dialog>
 <dialog id="viewer" data-lenis-prevent aria-label="Project viewer">
   <button class="close" aria-label="Close gallery">×</button>

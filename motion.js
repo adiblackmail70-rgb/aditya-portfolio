@@ -16,7 +16,7 @@ const words=all('#about span')
 // Interleave the first three curated works from each client collection.
 const archiveItems=[]
 for(let n=0;n<3;n++){
-  for(const id of [3,0,11,8,4,2,6,15,10,13,1,7,5,14,9,12]){
+  for(const id of [3,0,11,17,4,2,6,15,21,13,1,7,22,14,12]){
     if(projects[id][3][n])archiveItems.push([id,n])
     if(archiveItems.length%7===3)archiveItems.push([])
   }
@@ -32,8 +32,8 @@ const layers=archiveItems.map(([id,n],i)=>{
     const [name,,,images]=projects[id]
     const key=images[n]
     el.innerHTML='<img decoding="async" src="thumbs/'+preview(key)+'.webp" alt="'+name+'">'
-    if(key.startsWith('clip-'))el.classList.add('movie')
-    el.onclick=()=>gallery(id,n,el)
+    if(key.startsWith('clip-'))throw Error('Archive requires an image')
+    el.onclick=()=>gallery(id,n,el,true)
     el.setAttribute('aria-label','Open '+name+' '+(n+1))
   }
   const track=document.createElement('div')
