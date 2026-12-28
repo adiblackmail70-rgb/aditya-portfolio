@@ -1,3 +1,8 @@
+const opening=document.querySelector('.opening')
+function finishOpening(){opening?.remove()}
+opening?.addEventListener('animationend',e=>{if(e.target===opening)finishOpening()})
+for(const event of ['pointerdown','keydown','wheel','touchstart','scroll'])addEventListener(event,finishOpening,{once:true,passive:true})
+if(scrollY||location.hash)finishOpening()
 const reduced=matchMedia('(prefers-reduced-motion: reduce)')
 const compact=matchMedia('(max-aspect-ratio: 1/1)')
 const clamp=x=>Math.min(1,Math.max(0,x))
@@ -35,7 +40,7 @@ const layers=[
       el.innerHTML='<b>'+name+'</b>'
     }
     el.innerHTML+='<img src="'+'thumbs/'+images[n]+'.webp'+'" alt="'+name+'">'
-    el.onclick=()=>gallery(id,n)
+    el.onclick=()=>gallery(id,n,el)
     el.setAttribute('aria-label','Open '+name)
   }
   const track=document.createElement('div')

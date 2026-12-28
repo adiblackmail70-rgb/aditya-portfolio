@@ -36,7 +36,49 @@ all('dialog').forEach(d=>{
     if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)d.close()
   }
 })
-function gallery(id,n=0){
+// Start at the tapped artwork and expand into the existing accessible dialog.
+const exhibitionEase='cubic-bezier(.2,.76,.18,1)'
+function expandWork(dialog,source){
+  const box=source?.getBoundingClientRect()
+  dialog.showModal()
+  if(reduced.matches||!box||!box.width)return
+  const frame=dialog.getBoundingClientRect()
+  const x=box.left+box.width/2-frame.left-frame.width/2
+  const y=box.top+box.height/2-frame.top-frame.height/2
+  const scale=Math.min(.85,Math.max(.22,box.width/frame.width))
+  dialog.getAnimations().forEach(a=>{if(a.id==='expand')a.cancel()})
+  dialog.animate([{transform:'translate3d('+x+'px,'+y+'px,0) scale('+scale+')',opacity:.3},{transform:'none',opacity:1}],{id:'expand',duration:490,easing:exhibitionEase})
+}
+const pendingFrames=new WeakMap()
+function revealWork(img,src,alt,style,step){
+  const stage=img.parentElement
+  const next=new Image()
+  if(!step)stage.querySelector('.outgoing')?.remove()
+  pendingFrames.set(img,next)
+  next.src=src
+  const display=()=>{
+    if(pendingFrames.get(img)!==next||(step&&!img.closest("dialog").open))return
+    stage.querySelector('.outgoing')?.remove()
+    img.getAnimations().forEach(a=>a.cancel())
+    if(step&&!reduced.matches&&img.naturalWidth){
+      const old=img.cloneNode()
+      old.classList.add('outgoing')
+      old.alt=''
+      stage.append(old)
+      old.animate([{transform:'none',opacity:1},{transform:'translateX('+(-step*9)+'%) scale(.85)',opacity:0}],{duration:400,fill:"forwards",easing:exhibitionEase}).onfinish=()=>old.remove()
+    }
+    img.src=src
+    img.alt=alt
+    img.className=style
+    if(step&&!reduced.matches)img.animate([
+      {clipPath:step>0?'inset(0 0 0 100%)':'inset(0 100% 0 0)',transform:'scale(1.08)'},
+      {clipPath:'inset(0 0 0 0)',transform:'none'}
+    ],{duration:510,easing:exhibitionEase})
+  }
+  if(!step||reduced.matches)display()
+  else next.decode().then(display,display)
+}
+function gallery(id,n=0,source){
   const [name,category,color,images,handle]=projects[id]
   const img=$('.frame img'), link=$('#viewer a')
   $('#viewer h3').textContent=name
@@ -45,11 +87,8 @@ function gallery(id,n=0){
   link.textContent=handle?'@'+handle+' ↗':''
   function show(step){
     n=(n+step+images.length)%images.length
-    img.src=file(images[n])
-    img.alt=name+' · '+categories[category]+' · '+(n+1)
-    img.className=images[n].startsWith('obj')?'isolated':''
+    revealWork(img,file(images[n]),name+' · '+categories[category]+' · '+(n+1),images[n].startsWith('obj')?'isolated':'',step)
     $('.controls span').textContent=(n+1)+' / '+images.length
-    if(!reduced.matches)img.animate([{opacity:0,transform:'translateX('+step*30+'px)'},{opacity:1,transform:'none'}],{duration:300})
   }
   $('.controls').hidden=images.length<2
   $('.controls button').onclick=()=>show(-1)
@@ -65,7 +104,7 @@ function gallery(id,n=0){
     if(Math.abs(dx)>42)show(Math.sign(dx))
   }
   show(0)
-  viewer.showModal()
+  expandWork(viewer,source)
 }
 function filter(index){
   all('.filters button').forEach((el,i)=>el.setAttribute('aria-pressed',i===index))
@@ -79,7 +118,7 @@ function filter(index){
     const pictures = i===0 ? ['obj16X18','obj16X14'] : images.slice(0,2)
     btn.innerHTML='<small>'+categories[category]+'</small><strong>'+name+'</strong><span>View project <em>↗</em></span><div>'+
       pictures.map(img=>'<img alt="" src="thumbs/'+img+'.webp'+'">').join('')+'</div>'
-    btn.onclick=()=>gallery(i)
+    btn.onclick=()=>gallery(i,0,btn)
     $('.grid').append(btn)
   })
   if(index===2||index===5){
@@ -88,7 +127,7 @@ function filter(index){
       b.className='case-art '+(i?'cargo':'facility')
       b.setAttribute('aria-label','Preview '+a.querySelector('h3').textContent)
       b.innerHTML=a.querySelector('.case-art').innerHTML
-      b.onclick=()=>openDesign(i)
+      b.onclick=()=>openDesign(i,b)
       $('.grid').append(b)
     })
   }
@@ -131,7 +170,7 @@ const captures=[
   ['Homepage','Our journey','Vision and mission','Company figures','Workplace services'],
   ['Onboarding','Pickup and drop-off','Order history']
 ]
-function openDesign(i){
+function openDesign(i,source){
   const card=all('.designs article')[i]
   const title=card.querySelector('h3').textContent
   const labels=captures[i]
@@ -139,10 +178,8 @@ function openDesign(i){
   let n=0
   function show(step){
     n=(n+step+labels.length)%labels.length
-    image.src='frames/'+(i?'cargo':'bfms')+(n+1)+'.webp'
-    image.alt=title+' · '+labels[n]
+    revealWork(image,'frames/'+(i?'cargo':'bfms')+(n+1)+'.webp',title+' · '+labels[n],'',step)
     $('.paging span').textContent=(n+1)+' / '+labels.length+'   ·   '+labels[n]
-    if(!reduced.matches) image.animate([{opacity:.25,translate:step*30+'px 0'},{opacity:1,translate:'0 0'}],{duration:280})
   }
   $('#fig-view h3').textContent=title
   $('#fig-view a').href=card.querySelector('a').href
@@ -159,7 +196,7 @@ function openDesign(i){
     if(Math.abs(dx)>40)show(Math.sign(dx))
   }
   show(0)
-  figView.showModal()
+  expandWork(figView,source)
 }
-all('[data-design]').forEach(el=>el.onclick=()=>openDesign(+el.dataset.design))
+all('[data-design]').forEach(el=>el.onclick=()=>openDesign(+el.dataset.design,el))
 

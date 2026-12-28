@@ -213,3 +213,38 @@ h1{font-size:min(28vw,47svh);letter-spacing:-.055em}
 }
 
 body,body *{font-variation-settings:"slnt" -10;font-optical-sizing:none}
+
+.opening{display:none}
+@media(prefers-reduced-motion:no-preference){
+ .opening{position:fixed;inset:0;background:var(--paper);z-index:22;display:grid;place-items:center;pointer-events:none;animation:open-stage 1.08s cubic-bezier(.7,0,.16,1) forwards}
+ .opening b{font:italic 780 clamp(64px,9vw,134px)/1 Display;letter-spacing:-.09em;animation:mark-in .82s cubic-bezier(.2,.75,.18,1) both}
+ .opening span{color:var(--orange)}
+ @keyframes mark-in{from{opacity:0;transform:translateY(20%) scale(.7)}55%{opacity:1;transform:none}to{opacity:0;transform:scale(1.32)}}
+ @keyframes open-stage{0%,40%{clip-path:inset(0)}99%{visibility:visible}100%{clip-path:inset(0 0 100%);visibility:hidden}}
+ #archive .pin h2{transition:filter .45s,scale .65s cubic-bezier(.2,.7,.25,1)}
+ #archive:has(.fly:focus-visible) h2{filter:blur(5px);scale:1.05}
+ #viewer[open],#fig-view[open]{animation:none}
+ #viewer::backdrop,#fig-view::backdrop{animation:veil .38s ease-out;backdrop-filter:none}
+ @keyframes veil{from{background:transparent}}
+ @supports(animation-timeline:view()){
+  #archive{view-timeline:--archive block}
+  #archive .pin h2{animation:archive-depth linear both;animation-timeline:--archive;animation-range:entry 0% exit 100%}
+  @keyframes archive-depth{
+    from{transform:scale(.68)}
+    25%{transform:scale(.94)}
+    70%{transform:scale(1.06)}
+    to{transform:scale(1.28)}
+  }
+ }
+ @media(hover:hover) and (pointer:fine){
+  #archive:has(.fly:hover) h2{filter:blur(5px);scale:1.05}
+  .grid .cover div{transition:transform .65s cubic-bezier(.19,.78,.15,1)}
+  .grid .cover:hover div{transform:scale(1.095)}
+ }
+}
+.frame,#canvas{position:relative;overflow:hidden;isolation:isolate}
+.frame img:not(.outgoing),#canvas img:not(.outgoing){position:relative;z-index:1}
+.frame img{display:block}
+#viewer .outgoing,#fig-view .outgoing{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;object-fit:contain;box-sizing:border-box}
+.frame .outgoing{padding:0 12px}
+#canvas .outgoing{padding:10px}
