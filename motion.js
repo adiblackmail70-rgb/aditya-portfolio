@@ -142,6 +142,19 @@ if(!reduced.matches){
     }
   }
 }
+// Crossfade two aligned text layers instead of rerasterizing a blur on every frame.
+const archiveTitle=$('#archive h2')
+const sharpTitle=document.createElement('span')
+const softTitle=document.createElement('span')
+if(!reduced.matches){
+  archiveTitle.classList.add('depth-title')
+  sharpTitle.className='sharp-title'
+  softTitle.className='soft-title'
+  softTitle.setAttribute('aria-hidden','true')
+  softTitle.innerHTML='Visual<br>Archive'
+  sharpTitle.append(...archiveTitle.childNodes)
+  archiveTitle.append(sharpTitle,softTitle)
+}
 function measure(){
   H=$('#archive .pin').offsetHeight||innerHeight
   W=document.documentElement.clientWidth
@@ -159,7 +172,17 @@ function draw(position){
   const pin=key=>clamp(-top(key)/(metrics[key].h/H-1))
   const toolsTop=top('tools')
   const night=ease(phase(toolsTop,1.2,.69))
-  $('#archive h2').style.opacity=.62*(1-night)
+  if(top('archive')<1.2&&toolsTop>-.2){
+    let focus=0
+    for(const item of layers){
+      if(item.folder)continue
+      const center=top('archive')+.32+item.center/H
+      focus=Math.max(focus,ease(phase(center,.76,.39))*ease(phase(center,.03,.29)))
+    }
+    sharpTitle.style.opacity=1-focus
+    softTitle.style.opacity=focus
+    archiveTitle.style.opacity=.68*(1-night)
+  }
   const end=ease(phase(top('footer'),.99,.61))
   const tint=night===0?color(palettes[0],palettes[1],ease(phase(top('archive'),1,0))):
     color(palettes[1],palettes[2],night)
@@ -193,7 +216,14 @@ function draw(position){
       const pos=top('archive')+.32+center/H
       const t=ease(phase(pos,1.08,.59))
       const exit=ease(phase(pos,.4,-.08))
-      const tilt=(i%2?1:-1)*(folder?12:4)
+      if(!folder){
+        const shrink=ease(phase(pos,.76,.29))
+        const size=.84+.195*ease(phase(pos,1.1,.76))-.405*shrink-.15*exit
+        el.style.opacity=clamp(2*t)*(1-exit)
+        el.style.transform='translateX('+side*(13*(1-t)-6*shrink)+'%) rotate('+(i%2?4:-4)*(1-shrink)+'deg) scale('+size+')'
+        continue
+      }
+      const tilt=(i%2?1:-1)*12
       el.style.opacity=clamp(2*t)*(1-exit)
       el.style.transform='translateX('+side*(27*(1-t)-22*exit)+'%) rotate('+tilt*(2*t-1)+'deg) scale('+(.58+.42*t-.32*exit)+')'
     }

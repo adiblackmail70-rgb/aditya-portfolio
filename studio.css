@@ -124,13 +124,22 @@ header h1,.scene,.intro{animation:none}
 .flight{position:absolute;translate:0 -50%;view-timeline-name:--passing;view-timeline-inset:0}
 .flight .fly{position:relative;left:0;display:block;width:100%;top:auto}
 .flight .fly.pack{display:grid}
-.flight .fly:hover{scale:1.025}
+.flight .fly:hover{scale:1}
 @media(prefers-reduced-motion:no-preference){
  .specialties svg{animation:sparkle 4s ease-in-out infinite alternate}
  @keyframes sparkle{to{transform:rotate(90deg) scale(.88)}}
 }
 @supports(animation-timeline:view()){
  .flight .fly{animation:passing-card linear both;animation-timeline:--passing}
+ .flight button.fly{animation-name:archive-photo}
+ @keyframes archive-photo{
+   0%{opacity:0;transform:translateX(calc(var(--side)*13%)) rotate(calc(var(--lean)*2)) scale(.84)}
+   18%{opacity:1}
+   30%{transform:translateX(0) rotate(var(--lean)) scale(1.035);animation-timing-function:cubic-bezier(.34,.02,.32,1)}
+   65%{transform:translateX(calc(var(--side)*-6%)) rotate(0deg) scale(.63)}
+   78%{opacity:1}
+   100%{opacity:0;transform:translateX(calc(var(--side)*-14%)) rotate(calc(var(--lean)*-1)) scale(.48)}
+ }
  @keyframes passing-card{
   0%{opacity:0;transform:translateX(calc(var(--side)*29%)) rotate(calc(var(--side)*18deg)) scale(.5)}
   22%{opacity:1}
@@ -221,8 +230,7 @@ body,body *{font-variation-settings:"slnt" -10;font-optical-sizing:none}
  .opening span{color:var(--orange)}
  @keyframes mark-in{from{opacity:0;transform:translateY(20%) scale(.7)}55%{opacity:1;transform:none}to{opacity:0;transform:scale(1.32)}}
  @keyframes open-stage{0%,40%{clip-path:inset(0)}99%{visibility:visible}100%{clip-path:inset(0 0 100%);visibility:hidden}}
- #archive .pin h2{transition:filter .45s,scale .65s cubic-bezier(.2,.7,.25,1)}
- #archive:has(.fly:focus-visible) h2{filter:blur(5px);scale:1.05}
+
  #viewer[open],#fig-view[open]{animation:none}
  #viewer::backdrop,#fig-view::backdrop{animation:veil .38s ease-out;backdrop-filter:none}
  @keyframes veil{from{background:transparent}}
@@ -237,7 +245,6 @@ body,body *{font-variation-settings:"slnt" -10;font-optical-sizing:none}
   }
  }
  @media(hover:hover) and (pointer:fine){
-  #archive:has(.fly:hover) h2{filter:blur(5px);scale:1.05}
   .grid .cover div{transition:transform .65s cubic-bezier(.19,.78,.15,1)}
   .grid .cover:hover div{transform:scale(1.095)}
  }
@@ -248,3 +255,7 @@ body,body *{font-variation-settings:"slnt" -10;font-optical-sizing:none}
 #viewer .outgoing,#fig-view .outgoing{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;object-fit:contain;box-sizing:border-box}
 .frame .outgoing{padding:0 12px}
 #canvas .outgoing{padding:10px}
+
+#archive h2.depth-title{position:relative;color:#c3c5ca;pointer-events:none}
+.depth-title .sharp-title,.depth-title .soft-title{display:block;transition:opacity 85ms linear}
+.depth-title .soft-title{position:absolute;inset:0;filter:blur(clamp(4px,.77vw,12px));opacity:0}
