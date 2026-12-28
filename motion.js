@@ -74,13 +74,9 @@ const heights=()=>{for(const [key,el] of Object.entries(refs)){
   metrics[key]={y:box.top+scrollY,h:box.height}
 }}
 let H=0,W=0,mouseX=0,mouseY=0
-const leadPhoto=$('.archive-lead')
-const archiveRun=2.42
-let endScale=1
 const scrollDriven=CSS.supports('animation-timeline: view()')
 function layoutArchive(){
   const width=$('#archive .pin').clientWidth
-  endScale=Math.min(width*(compact.matches?.5:.36),H*.42)/Math.max(1,leadPhoto.offsetWidth)
   const count=compact.matches?2:3
   const lane=width/count
   const ends=Array(count).fill(0)
@@ -105,12 +101,12 @@ function layoutArchive(){
     const track=item.track
     track.style.left=((slot+.5)*lane-size/2)+'px'
     track.style.width=size+'px'
-    track.style.top=(H*(archiveRun+.32)+item.center)+'px'
+    track.style.top=(H*.32+item.center)+'px'
     track.style.setProperty('--side',item.side)
     track.style.setProperty('--lean',(folder?12:4)*(item.i%2?1:-1)+'deg')
     if(el.classList.contains('pack'))el.querySelector('b').style.fontSize=size*.29+'px'
   }
-  $('#archive').style.height=(Math.max(...ends)+H*(archiveRun+.27))+'px'
+  $('#archive').style.height=(Math.max(...ends)+H*.27)+'px'
 }
 // Independent resting centres and launch sides in the toolkit canvas.
 const widePaths=[[11,12,-1],[31,15,-1],[50,17,1],[69,19,1],[89,22,1],[17,56,-1],[45,51,-1],[78,52,1],[11,84,-1],[36,79,-1],[59,87,1],[86,81,1]]
@@ -177,23 +173,15 @@ function draw(position){
   const toolsTop=top('tools')
   const night=ease(phase(toolsTop,1.2,.69))
   if(top('archive')<1.2&&toolsTop>-.2){
-    const travel=-top('archive')
-    const shrink=ease(phase(travel,.14,1.28))
-    const release=ease(phase(travel,1.53,1.91))
-    leadPhoto.style.transform='scale('+mix(1,endScale,shrink)*(1-.15*release)+')'
-    leadPhoto.style.opacity=1-release
-    leadPhoto.style.visibility=release===1?'hidden':'visible'
-    let focus=ease(phase(travel,.54,1.25))*(1-release)
+    let focus=0
     for(const item of layers){
       if(item.folder)continue
-      const center=top('archive')+archiveRun+.32+item.center/H
+      const center=top('archive')+.32+item.center/H
       focus=Math.max(focus,ease(phase(center,.76,.39))*ease(phase(center,.03,.29)))
     }
     sharpTitle.style.opacity=1-focus
     softTitle.style.opacity=focus
-    const backdrop=shrink*(1-release)
-    archiveTitle.style.scale=1+backdrop*(small?.36:.27)
-    archiveTitle.style.opacity=(.68+.31*backdrop)*(1-night)
+    archiveTitle.style.opacity=.68*(1-night)
   }
   const end=ease(phase(top('footer'),.99,.61))
   const tint=night===0?color(palettes[0],palettes[1],ease(phase(top('archive'),1,0))):
@@ -225,7 +213,7 @@ function draw(position){
   }
   if(!scrollDriven&&top('archive')<1.2&&toolsTop>-.2){
     for(const {el,center,side,i,folder} of layers){
-      const pos=top('archive')+archiveRun+.32+center/H
+      const pos=top('archive')+.32+center/H
       const t=ease(phase(pos,1.08,.59))
       const exit=ease(phase(pos,.4,-.08))
       if(!folder){
@@ -290,7 +278,7 @@ function jump(selector){
   const target=$(selector)
   if(!target)return
   heights()
-  const offset=(selector==='#home'||selector==='#archive')?0:-Math.ceil(dock.getBoundingClientRect().bottom+14)
+  const offset=selector==='#home'?0:-Math.ceil(dock.getBoundingClientRect().bottom+14)
   const delta=target.getBoundingClientRect().top+offset
   if(!smooth){
     window.scrollTo({top:scrollY+delta,behavior:reduced.matches?'instant':'smooth'})
