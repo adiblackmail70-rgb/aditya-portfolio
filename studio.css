@@ -121,6 +121,35 @@ header h1,.scene,.intro{animation:none}
 @media(max-aspect-ratio:1/1){.specialties{bottom:5%;right:6%;font-size:clamp(12px,3.4vw,20px)}.specialties svg{width:2em}}
 @media(max-width:365px){.intro strong{font-size:1.35em}.intro p{font-size:11px}}
 #archive{position:relative;overflow:clip}
+.flight{position:absolute;translate:0 -50%;view-timeline-name:--passing;view-timeline-inset:0}
+.flight .fly{position:relative;left:0;display:block;width:100%;top:auto}
+.flight .fly.pack{display:grid}
+.flight .fly:hover{scale:1}
+@media(prefers-reduced-motion:no-preference){
+ .specialties svg{animation:sparkle 4s ease-in-out infinite alternate}
+ @keyframes sparkle{to{transform:rotate(90deg) scale(.88)}}
+}
+@supports(animation-timeline:view()){
+ .flight .fly{animation:passing-card linear both;animation-timeline:--passing}
+ .flight button.fly{animation-name:archive-photo}
+ @keyframes archive-photo{
+   0%{opacity:0;transform:translateX(calc(var(--side)*13%)) rotate(calc(var(--lean)*2)) scale(.84)}
+   18%{opacity:1}
+   30%{transform:translateX(0) rotate(var(--lean)) scale(1.035);animation-timing-function:cubic-bezier(.34,.02,.32,1)}
+   65%{transform:translateX(calc(var(--side)*-6%)) rotate(0deg) scale(.63)}
+   78%{opacity:1}
+   100%{opacity:0;transform:translateX(calc(var(--side)*-14%)) rotate(calc(var(--lean)*-1)) scale(.48)}
+ }
+ @keyframes passing-card{
+  0%{opacity:0;transform:translateX(calc(var(--side)*29%)) rotate(calc(var(--side)*18deg)) scale(.5)}
+  22%{opacity:1}
+  42%{transform:translateX(calc(var(--side)*-3%)) rotate(var(--lean)) scale(1)}
+  68%{transform:translateX(calc(var(--side)*3%)) rotate(calc(var(--lean)*-.65)) scale(.98)}
+  84%{opacity:1}
+  100%{opacity:0;transform:translateX(calc(var(--side)*-22%)) rotate(calc(var(--side)*-16deg)) scale(.64)}
+ }
+}
+
 /* Adjacent sections share one background through the archive and project work. */
 @media(prefers-reduced-motion:no-preference){
  #tools,#projects,#interfaces{background:transparent}
@@ -205,6 +234,16 @@ body,body *{font-variation-settings:"slnt" -10;font-optical-sizing:none}
  #viewer[open],#fig-view[open]{animation:none}
  #viewer::backdrop,#fig-view::backdrop{animation:veil .38s ease-out;backdrop-filter:none}
  @keyframes veil{from{background:transparent}}
+ @supports(animation-timeline:view()){
+  #archive{view-timeline:--archive block}
+  #archive .pin h2{animation:archive-depth linear both;animation-timeline:--archive;animation-range:entry 0% exit 100%}
+  @keyframes archive-depth{
+    from{transform:scale(.68)}
+    25%{transform:scale(.94)}
+    70%{transform:scale(1.06)}
+    to{transform:scale(1.28)}
+  }
+ }
  @media(hover:hover) and (pointer:fine){
   .grid .cover div{transition:transform .65s cubic-bezier(.19,.78,.15,1)}
   .grid .cover:hover div{transform:scale(1.095)}
@@ -221,17 +260,8 @@ body,body *{font-variation-settings:"slnt" -10;font-optical-sizing:none}
 .depth-title .sharp-title,.depth-title .soft-title{display:block;transition:opacity 85ms linear}
 .depth-title .soft-title{position:absolute;inset:0;filter:blur(clamp(4px,.77vw,12px));opacity:0}
 
-
-#archive .pin{height:100dvh}
-.archive-slide{display:block;position:absolute;left:50%;top:50%;translate:-50% -50%;overflow:hidden;transform-origin:center;background:#fff;z-index:1;will-change:transform,opacity;touch-action:pan-y pinch-zoom}
-.archive-slide img{display:block;width:100%;height:100%;object-fit:cover}
-.archive-slide.product-shot img{object-fit:contain;padding:9%}
-#archive .depth-title{transition:none;font-size:min(16vw,27svh)}
-@media(max-aspect-ratio:1/1){#archive .depth-title{font-size:21vw}}
-@media(prefers-reduced-motion:reduce){
- #archive .pin{height:auto}
- .archive-slide{position:static;translate:none;width:100%;will-change:auto}
- .archive-slide img{height:auto}
+.archive-lead{display:none}
+@media(prefers-reduced-motion:no-preference){
+ #archive .pin{height:100dvh}
+ .archive-lead{display:block;position:absolute;left:50%;top:50%;translate:-50% -50%;width:max(100%,80dvh);height:auto;aspect-ratio:4/5;pointer-events:none;transform-origin:center;z-index:1}
 }
-
-@media(prefers-reduced-motion:no-preference){.specialties svg{animation:sparkle 4s ease-in-out infinite alternate}@keyframes sparkle{to{transform:rotate(90deg) scale(.88)}}}
