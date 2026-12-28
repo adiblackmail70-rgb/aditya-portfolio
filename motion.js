@@ -13,42 +13,69 @@ const move=(el,x,y,r=0,s=1)=>{el.style.transform='translate3d('+x+'px,'+y+'px,0)
 const cards=all('.service'), heroLayers=all('.scene img'), main=$('#about p')
 main.innerHTML=main.textContent.split(' ').map(w=>'<span>'+w+'</span>').join(' ')
 const words=all('#about span')
-// Entry time in the archive, travel length, horizontal position, width, project and image.
-// The folders pass between the three lanes of artwork.
-const layers=[
- [0,2.7,5,20,3,0],[.18,2.25,84,10],[.85,2.6,44,27,1,1],
- [1.02,2.25,1,10],[1.38,2.8,21,19,5,0],[2.21,2.85,70,28,9,0],
- [2.5,2.18,42,14],[3.36,2.68,5,24,6,0],[3.92,2.92,43,25,4,0],
- [4.14,2.1,87,12],[5,2.16,20,9],[5.39,2.96,68,28,0,1],
- [5.88,2.56,17,20,7,0],[6.06,2.6,1,10],[6.96,2.44,5,23,13,0],
- [7.21,2.54,39,21,2,1],[7.57,2.54,70,21,8,0],[8.39,2.2,85,13],
- [8.6,2.3,4,9],[9.02,2.79,24,23,1,0],[9.36,2.64,67,27,0,0],
- [10.23,2.15,77,13],[10.65,2.38,6,19,15,0],[10.95,2.7,42,23,13,1]
-].map(([start,duration,x,w,id,n],i)=>{
-  const folder=id===undefined
-  const el=document.createElement(folder?'i':'button')
-  el.className='fly'+(folder?' folder':'')
-  const mw=folder?18:w*1.61
-  el.style.cssText='--x:'+x+'%;--w:'+w+'vw;--mx:'+Math.min(x,99-mw)+'%;--mw:'+mw+'vw'
-  if(!folder){
-    const [name,,,images]=projects[id]
-    if(id===0||id===9){
-      el.classList.add('pack')
-      const colors=id===9?['#ffa99a','#e60e56']:n?['#c2ec44','#22813b']:['#ffcc26','#fa4e06']
-      el.style.setProperty('--light',colors[0])
-      el.style.setProperty('--deep',colors[1])
-      el.innerHTML='<b>'+name+'</b>'
-    }
-    el.innerHTML+='<img src="'+'thumbs/'+images[n]+'.webp'+'" alt="'+name+'">'
-    el.onclick=()=>gallery(id,n,el)
-    el.setAttribute('aria-label','Open '+name)
-  }
-  const track=document.createElement('div')
-  track.className='flight'
-  if(reduced.matches)$('#archive .pin').append(el)
-  else {track.append(el);$('#archive').append(track)}
-  return {el,start,duration,folder,i,track}
+// One sticky stage. The next frame is decoded before the current frame leaves.
+const archiveStage=$('#archive .pin')
+const slides=[
+ [7,0,.8],[3,0,1],[1,1,.8],[5,0,.8],[9,0,644/683],
+ [6,0,.8],[4,0,.8],[0,1,609/771],[13,0,.8],[2,1,872/1550],
+ [8,0,.8],[1,0,.8],[0,0,609/771],[15,0,1],[13,1,.8]
+].map(([id,n,ratio],index)=>{
+ const [name,,color,images]=projects[id]
+ const button=document.createElement('button')
+ button.className='archive-slide'
+ button.setAttribute('aria-label','Open '+name+' · '+(index+1)+' of 15')
+ const img=new Image()
+ img.alt=name
+ img.decoding='async'
+ img.src=file(images[n])
+ if(id===0||id===9){
+   ratio=.8
+   button.classList.add('product-shot')
+   button.style.background='radial-gradient(circle at 58% 32%,#fff9,transparent 65%),'+color
+ }
+ button.append(img)
+ button.onclick=()=>gallery(id,n,button)
+ archiveStage.append(button)
+ if(!reduced.matches)button.hidden=true
+ return {button,img,ratio}
 })
+let archiveStep=1,activeSlide=-1
+function layoutArchive(){
+ const width=archiveStage.clientWidth
+ // Keep each scroll interval stable when the phone address bar collapses.
+ archiveStep=Math.max(420,Math.min(940,Math.round((compact.matches?width*1.82:width*.58))))
+ $('#archive').style.height='calc(100dvh + '+Math.round((slides.length-.12)*archiveStep)+'px)'
+ for(const slide of slides){
+   const w=Math.ceil(Math.max(width,H*slide.ratio))
+   slide.button.style.width=w+'px'
+   slide.button.style.height=Math.ceil(w/slide.ratio)+'px'
+   slide.end=Math.min(width*(compact.matches?.52:.37),H*.54*slide.ratio)/w
+ }
+}
+function archiveFrame(travel){
+ const cursor=Math.max(0,Math.min(slides.length-.12,travel/archiveStep))
+ const index=Math.floor(cursor)
+ const t=cursor-index
+ if(activeSlide!==index){
+   slides.forEach(({button},i)=>{button.hidden=i!==index&&i!==index+1;button.inert=i!==index})
+   activeSlide=index
+   for(const slide of slides.slice(Math.max(0,index-1),index+3))slide.img.decode().catch(()=>{})
+ }
+ const current=slides[index],next=slides[index+1]
+ const shrink=ease(phase(t,.10,.72))
+ const change=next?ease(phase(t,.81,1)):0
+ current.button.style.transform='scale('+mix(1,current.end,shrink)+')'
+ current.button.style.opacity=1-change
+ if(next){
+   next.button.style.transform='scale(1)'
+   next.button.style.opacity=change
+ }
+ const focus=ease(phase(t,.26,.72))*(1-change)
+ sharpTitle.style.opacity=1-focus
+ softTitle.style.opacity=focus
+ archiveTitle.style.scale=1+shrink*(1-change)*(compact.matches?.33:.27)
+ archiveTitle.style.opacity=.98
+}
 const toolkit=[
  ['Photoshop','photoshop',29],['Figma','figma',-34],['Illustrator','illustrator',-26],
  ['InDesign','indesign',17],['Lightroom','lightroom',-12],['Canva','canva',-17],
@@ -74,44 +101,6 @@ const heights=()=>{for(const [key,el] of Object.entries(refs)){
   metrics[key]={y:box.top+scrollY,h:box.height}
 }}
 let H=0,W=0,mouseX=0,mouseY=0
-const leadPhoto=$('.archive-lead')
-const archiveRun=2.42
-let endScale=1
-const scrollDriven=CSS.supports('animation-timeline: view()')
-function layoutArchive(){
-  const width=$('#archive .pin').clientWidth
-  endScale=Math.min(width*(compact.matches?.5:.36),H*.42)/Math.max(1,leadPhoto.offsetWidth)
-  const count=compact.matches?2:3
-  const lane=width/count
-  const ends=Array(count).fill(0)
-  for(const item of layers){
-    const {el,folder,start}=item
-    const img=el.querySelector('img')
-    const ratio=img?.naturalWidth&&!el.classList.contains('pack')?img.naturalHeight/img.naturalWidth:1.25
-    const wanted=parseFloat(el.style.getPropertyValue(compact.matches?'--mw':'--w'))*width/100
-    const size=Math.min(wanted,lane*(folder?.44:.74),H*.58/ratio)
-    const half=folder?size*.87:size*(ratio*.56+.065)
-    const preferred=Math.min(count-1,Math.floor(parseFloat(el.style.getPropertyValue('--x'))*count/100))
-    const earliest=start*H*.235
-    let slot=preferred
-    for(let j=0;j<count;j++){
-      if(Math.max(ends[j],earliest)<Math.max(ends[slot],earliest))slot=j
-    }
-    item.center=Math.max(ends[slot],earliest)+half
-    item.half=half
-    ends[slot]=item.center+half+H*.085
-    const side=slot<count/2?-1:1
-    item.side=slot===1&&count===3?(item.i%2?1:-1):side
-    const track=item.track
-    track.style.left=((slot+.5)*lane-size/2)+'px'
-    track.style.width=size+'px'
-    track.style.top=(H*(archiveRun+.32)+item.center)+'px'
-    track.style.setProperty('--side',item.side)
-    track.style.setProperty('--lean',(folder?12:4)*(item.i%2?1:-1)+'deg')
-    if(el.classList.contains('pack'))el.querySelector('b').style.fontSize=size*.29+'px'
-  }
-  $('#archive').style.height=(Math.max(...ends)+H*(archiveRun+.27))+'px'
-}
 // Independent resting centres and launch sides in the toolkit canvas.
 const widePaths=[[11,12,-1],[31,15,-1],[50,17,1],[69,19,1],[89,22,1],[17,56,-1],[45,51,-1],[78,52,1],[11,84,-1],[36,79,-1],[59,87,1],[86,81,1]]
 const phonePaths=[[23,7,-1],[74,12,1],[39,23,-1],[80,31,1],[19,38,-1],[57,45,1],[22,54,-1],[78,60,1],[47,69,-1],[82,78,1],[20,84,-1],[61,93,1]]
@@ -176,26 +165,8 @@ function draw(position){
   const pin=key=>clamp(-top(key)/(metrics[key].h/H-1))
   const toolsTop=top('tools')
   const night=ease(phase(toolsTop,1.2,.69))
-  if(top('archive')<1.2&&toolsTop>-.2){
-    const travel=-top('archive')
-    const shrink=ease(phase(travel,.14,1.28))
-    const release=ease(phase(travel,1.53,1.91))
-    leadPhoto.style.transform='scale('+mix(1,endScale,shrink)*(1-.15*release)+')'
-    leadPhoto.style.opacity=1-release
-    leadPhoto.style.visibility=release===1?'hidden':'visible'
-    let focus=ease(phase(travel,.54,1.25))*(1-release)
-    for(const item of layers){
-      if(item.folder)continue
-      const center=top('archive')+archiveRun+.32+item.center/H
-      focus=Math.max(focus,ease(phase(center,.76,.39))*ease(phase(center,.03,.29)))
-    }
-    sharpTitle.style.opacity=1-focus
-    softTitle.style.opacity=focus
-    const backdrop=shrink*(1-release)
-    archiveTitle.style.scale=1+backdrop*(small?.36:.27)
-    archiveTitle.style.opacity=(.68+.31*backdrop)*(1-night)
-  }
-  const end=ease(phase(top('footer'),.99,.61))
+  if(top('archive')<1.2&&toolsTop>-.2)archiveFrame(y-metrics.archive.y)
+  const end=ease(phase(top("footer"),.99,.61))
   const tint=night===0?color(palettes[0],palettes[1],ease(phase(top('archive'),1,0))):
     color(palettes[1],palettes[2],night)
   if(document.body.style.backgroundColor!==tint)document.body.style.backgroundColor=tint
@@ -222,23 +193,6 @@ function draw(position){
     const r=mix([23,-19,25,-18][i],[-9,6,-5,7][i],ease(t))+lift*[5,-10,9,-11][i]
     move(el,(i-1.5)*entrance*W*.06,(dy+[.013,-.024,.022,-.01][i])*H,r)
   })
-  }
-  if(!scrollDriven&&top('archive')<1.2&&toolsTop>-.2){
-    for(const {el,center,side,i,folder} of layers){
-      const pos=top('archive')+archiveRun+.32+center/H
-      const t=ease(phase(pos,1.08,.59))
-      const exit=ease(phase(pos,.4,-.08))
-      if(!folder){
-        const shrink=ease(phase(pos,.76,.29))
-        const size=.84+.195*ease(phase(pos,1.1,.76))-.405*shrink-.15*exit
-        el.style.opacity=clamp(2*t)*(1-exit)
-        el.style.transform='translateX('+side*(13*(1-t)-6*shrink)+'%) rotate('+(i%2?4:-4)*(1-shrink)+'deg) scale('+size+')'
-        continue
-      }
-      const tilt=(i%2?1:-1)*12
-      el.style.opacity=clamp(2*t)*(1-exit)
-      el.style.transform='translateX('+side*(27*(1-t)-22*exit)+'%) rotate('+tilt*(2*t-1)+'deg) scale('+(.58+.42*t-.32*exit)+')'
-    }
   }
   if(toolsTop<1.1&&top("projects")>-.15){
   const flights=toolkit.map(({el,x,y:cy,dx,dy,w,h,r,i})=>{
@@ -358,11 +312,10 @@ const observer=new ResizeObserver(()=>{
  if(!resizeFrame)resizeFrame=requestAnimationFrame(()=>{resizeFrame=0;measure()})
 })
 sections.forEach(s=>observer.observe(s))
-all("#archive .fly img").forEach(img=>observer.observe(img))
 addEventListener('load',measure)
 document.fonts.ready.then(measure)
 // Prepare the small preview images before a long jump reaches the gallery.
-const previews=[...all('.grid img'),...all('.desk img'),...all('.fly img,.designs img')]
+const previews=[...all('.grid img'),...all('.desk img'),...all('.designs img')]
 let nextPreview=0
 async function preparePreview(){
  while(nextPreview<previews.length){
