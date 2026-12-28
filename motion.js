@@ -13,41 +13,34 @@ const move=(el,x,y,r=0,s=1)=>{el.style.transform='translate3d('+x+'px,'+y+'px,0)
 const cards=all('.service'), heroLayers=all('.scene img'), main=$('#about p')
 main.innerHTML=main.textContent.split(' ').map(w=>'<span>'+w+'</span>').join(' ')
 const words=all('#about span')
-// Entry time in the archive, travel length, horizontal position, width, project and image.
-// The folders pass between the three lanes of artwork.
-const layers=[
- [0,2.7,5,20,3,0],[.18,2.25,84,10],[.85,2.6,44,27,1,1],
- [1.02,2.25,1,10],[1.38,2.8,21,19,5,0],[2.21,2.85,70,28,9,0],
- [2.5,2.18,42,14],[3.36,2.68,5,24,6,0],[3.92,2.92,43,25,4,0],
- [4.14,2.1,87,12],[5,2.16,20,9],[5.39,2.96,68,28,0,1],
- [5.88,2.56,17,20,7,0],[6.06,2.6,1,10],[6.96,2.44,5,23,13,0],
- [7.21,2.54,39,21,2,1],[7.57,2.54,70,21,8,0],[8.39,2.2,85,13],
- [8.6,2.3,4,9],[9.02,2.79,24,23,1,0],[9.36,2.64,67,27,0,0],
- [10.23,2.15,77,13],[10.65,2.38,6,19,15,0],[10.95,2.7,42,23,13,1]
-].map(([start,duration,x,w,id,n],i)=>{
+// Interleave the first three curated works from each client collection.
+const archiveItems=[]
+for(let n=0;n<3;n++){
+  for(const id of [3,0,11,8,4,2,6,15,10,13,1,7,5,14,9,12]){
+    if(projects[id][3][n])archiveItems.push([id,n])
+    if(archiveItems.length%7===3)archiveItems.push([])
+  }
+}
+const layers=archiveItems.map(([id,n],i)=>{
   const folder=id===undefined
+  const x=[5,72,39][i%3],w=folder?10:[22,24,20,23][i%4],start=i*.36
   const el=document.createElement(folder?'i':'button')
   el.className='fly'+(folder?' folder':'')
   const mw=folder?18:w*1.61
   el.style.cssText='--x:'+x+'%;--w:'+w+'vw;--mx:'+Math.min(x,99-mw)+'%;--mw:'+mw+'vw'
   if(!folder){
     const [name,,,images]=projects[id]
-    if(id===0||id===9){
-      el.classList.add('pack')
-      const colors=id===9?['#ffa99a','#e60e56']:n?['#c2ec44','#22813b']:['#ffcc26','#fa4e06']
-      el.style.setProperty('--light',colors[0])
-      el.style.setProperty('--deep',colors[1])
-      el.innerHTML='<b>'+name+'</b>'
-    }
-    el.innerHTML+='<img src="'+'thumbs/'+images[n]+'.webp'+'" alt="'+name+'">'
+    const key=images[n]
+    el.innerHTML='<img decoding="async" src="thumbs/'+preview(key)+'.webp" alt="'+name+'">'
+    if(key.startsWith('clip-'))el.classList.add('movie')
     el.onclick=()=>gallery(id,n,el)
-    el.setAttribute('aria-label','Open '+name)
+    el.setAttribute('aria-label','Open '+name+' '+(n+1))
   }
   const track=document.createElement('div')
   track.className='flight'
   if(reduced.matches)$('#archive .pin').append(el)
   else {track.append(el);$('#archive').append(track)}
-  return {el,start,duration,folder,i,track}
+  return {el,start,folder,i,track}
 })
 const toolkit=[
  ['Photoshop','photoshop',29],['Figma','figma',-34],['Illustrator','illustrator',-26],
@@ -83,7 +76,7 @@ function layoutArchive(){
   for(const item of layers){
     const {el,folder,start}=item
     const img=el.querySelector('img')
-    const ratio=img?.naturalWidth&&!el.classList.contains('pack')?img.naturalHeight/img.naturalWidth:1.25
+    const ratio=img?.naturalWidth?img.naturalHeight/img.naturalWidth:1.25
     const wanted=parseFloat(el.style.getPropertyValue(compact.matches?'--mw':'--w'))*width/100
     const size=Math.min(wanted,lane*(folder?.44:.74),H*.58/ratio)
     const half=folder?size*.87:size*(ratio*.56+.065)
@@ -104,7 +97,6 @@ function layoutArchive(){
     track.style.top=(H*.32+item.center)+'px'
     track.style.setProperty('--side',item.side)
     track.style.setProperty('--lean',(folder?12:4)*(item.i%2?1:-1)+'deg')
-    if(el.classList.contains('pack'))el.querySelector('b').style.fontSize=size*.29+'px'
   }
   $('#archive').style.height=(Math.max(...ends)+H*.27)+'px'
 }
@@ -195,7 +187,7 @@ function draw(position){
       const exit=ease(phase(pos,.4,-.08))
       const tilt=(i%2?1:-1)*(folder?12:4)
       el.style.opacity=clamp(2*t)*(1-exit)
-      el.style.transform='translateX('+side*(27*(1-t)-22*exit)+'%) rotate('+tilt*(2*t-1)+'deg)'
+      el.style.transform='translateX('+side*(5*(1-t)-5*exit)+'%) rotate('+tilt*(2*t-1)+'deg)'
     }
   }
   if(toolsTop<1.1&&top("projects")>-.15){

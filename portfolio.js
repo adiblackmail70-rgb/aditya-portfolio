@@ -1,34 +1,30 @@
 const $ = selector => document.querySelector(selector)
 const all = selector => [...document.querySelectorAll(selector)]
 const file = id => 'work/'+id+'.webp'
-const categories = ['Featured','Social Media','UI/UX Design','Branding','Packaging','All']
+const categories = ['Featured','Social Media','UI/UX Design','Branding','All']
 const projects = [
   // Name, filter, brand colour, images, Instagram
-  ["Wiggle",4,"#fc7023",["obj16X14","obj16X18","obj16X16","obj16X20","obj16X22","obj16X5","obj16X8","obj16X10","obj16X12","page16"]],
-  ["Ekayan Villa",1,"#087f85",["zvilla4","zvilla3","zvilla1","ek3","sek1","ek4","ek7","sek2","ek5","ek6","villa1","villa2","adi-36","adi-38","adi-39","adi-40","adi-41","adi-42","adi-43","adi-44","adi-45","adi-46","adi-47","adi-48","adi-49"],"ekayan_villa_panchagani_"],
-  ["Bhadenama",2,"#5639bc",["app2","app3","app4","app1","adi-134","adi-135","adi-136","adi-137","adi-138"]],
-  ["Karvir Garjna",1,"#9a250e",["13-2","13-4","13-3","13-7","13-1","13-0","13-5","13-6"]],
-  ["IHIRM Pune",1,"#104385",["zmed4","zmed3","zmed1","ihirm4","ihirm6","ihirm5","ihirm3","sihirm2","sihirm1","ihirm1","ihirm2","adi-26","adi-27","adi-28","adi-29","adi-30","adi-31","adi-32","adi-33","adi-34","adi-35"],"ihirm_pune"],
-  ["The Global University",1,"#871126",["zuni1","zuni2","zuni3","tgu6","stgu2","tgu3","tgu4","tgu5","stgu1","tgu1","tgu2","adi-13","adi-14","adi-15","adi-16","adi-17","adi-18","adi-19","adi-20","adi-22","clip-23","adi-24","adi-25"],"the_globaluniversity"],
-  ["Vishwaved Farms",1,"#526639",["zfarm3","zfarm1","zfarm2","zfarm4","farm4","sfarm2","farm3","sfarm1","farm1","farm2","adi-50","adi-51","adi-52","clip-53","adi-54","adi-55","adi-56","adi-57","adi-58","clip-59","clip-60","adi-61","adi-62","adi-63","adi-64"],"vishwavedfarms"],
-  ["Hilldale Villa",1,"#986737",["zhill4","zhill1","hill6","hill4","hill1","hill5","hill7","hill3","adi-139","adi-140","adi-141","adi-142","adi-143"],"hilldalevilla"],
-  ["Zumbino Concrete",1,"#504664",["szum1","szum2","zumbino1","zumbino2","adi-128","adi-129","adi-130","adi-131","adi-132","adi-133"],"zumbino_concrete"],
-  ["Nura",4,"#de496c",["obj17X8","obj17X12","obj17X5","obj17X10","page17"]],
-  ["Roojh",1,"#145699",["sroojh1","sroojh2","adi-104","adi-105","adi-106","clip-107","adi-108","adi-109","adi-110","adi-111","adi-112","adi-113","adi-114","adi-115","adi-116","adi-117"]],
-  ["Logo Design",3,"#115345",["obj11X8","obj11X5","obj11X10","obj12X5","obj12X8","page11","page12"]],
-  ["C & Sun",4,"#4b90bd",["page15","page14"]],
-  ["BTU",1,"#bc5627",["zbtu4","zbtu3","zbtu2","btu2","btu3","btu4","btu5","sbtu1","adi-0","adi-1","adi-2","adi-3","adi-4","adi-5","adi-6","adi-7","adi-9","adi-10","clip-11","adi-12","adi-144","adi-145","adi-146","adi-147"]],
-  ["Nexa Window",1,"#1d6261",["snexa1"]],
-  ["Veloce",1,"#114bbf",["7-2","7-4","7-3","7-1","7-0","page10","9-0","9-1","9-2","9-3"]],
-  ["Treedent",1,"#3c508c",["8-2","8-1","8-0"]],
-  ["Logo Animations",3,"#433195",["clip-65","clip-66","clip-67"]],
-  ["Quickenlancer",1,"#074c86",["clip-68","adi-69","adi-70","adi-71","adi-72","adi-73","adi-74","adi-75","adi-76","adi-77","adi-78","adi-79"]],
-  ["Quickensol",1,"#234746",["adi-80","adi-81","clip-82","clip-83","clip-84","clip-85","adi-86","adi-87","adi-88","adi-89","clip-90","clip-91","clip-92","adi-93","clip-94","clip-95"]],
-  ["App Store Screens",2,"#335390",["adi-96","adi-97","adi-98","adi-99"]],
+  ["BTU",1,"#bc5627",["adi-2","adi-144","adi-8","adi-0","adi-1","adi-3","adi-4","adi-5","adi-6","adi-7","adi-9","adi-10","clip-11","adi-12","adi-145","adi-146","adi-147"]],
+  ["The Global University",1,"#871126",["adi-20","adi-13","adi-16","adi-14","adi-15","adi-17","adi-18","adi-19","adi-21","adi-22","clip-23","adi-24","adi-25"],"the_globaluniversity"],
+  ["IHIRM Pune",1,"#104385",["adi-34","adi-28","adi-31","adi-26","adi-27","adi-29","adi-30","adi-32","adi-33","adi-35"],"ihirm_pune"],
+  ["Ekayan Villa",1,"#087f85",["adi-46","adi-40","adi-49","adi-36","adi-37","adi-38","adi-39","adi-41","adi-42","adi-43","adi-44","adi-45","adi-47","adi-48"],"ekayan_villa_panchagani_"],
+  ["Vishwaved Farms",1,"#526639",["adi-61","adi-50","adi-52","adi-51","clip-53","adi-54","adi-55","adi-56","adi-57","adi-58","clip-59","clip-60","adi-62","adi-63","adi-64"],"vishwavedfarms"],
+  ["Logo Animations",3,"#433195",["clip-67","clip-66","clip-65"]],
+  ["Quickenlancer",1,"#074c86",["adi-75","adi-77","adi-79","clip-68","adi-69","adi-70","adi-71","adi-72","adi-73","adi-74","adi-76","adi-78"]],
+  ["Quickensol",1,"#234746",["adi-88","adi-93","adi-80","adi-81","clip-82","clip-83","clip-84","clip-85","adi-86","adi-87","adi-89","clip-90","clip-91","clip-92","clip-94","clip-95"]],
+  ["App Store Screens",2,"#335390",["adi-98","adi-96","adi-99","adi-97"]],
   ["Play Store",2,"#276442",["adi-100","adi-101"]],
   ["Thumbnails",1,"#9a250e",["adi-102","adi-103"]],
-  ["ResizeTheImage",1,"#4c3290",["adi-118","adi-119","adi-120","adi-121","adi-122","adi-123","adi-124","adi-125","adi-126","adi-127"]]
+  ["Roojh",1,"#145699",["adi-115","adi-109","adi-110","adi-104","adi-105","adi-106","clip-107","adi-108","adi-111","adi-112","adi-113","adi-114","adi-116","adi-117"]],
+  ["ResizeTheImage",1,"#4c3290",["adi-125","adi-120","adi-126","adi-118","adi-119","adi-121","adi-122","adi-123","adi-124","adi-127"]],
+  ["Zumbino Concrete",1,"#504664",["adi-133","adi-128","adi-132","adi-129","adi-130","adi-131"],"zumbino_concrete"],
+  ["Bhadenama",1,"#5639bc",["adi-137","adi-134","adi-136","adi-135","adi-138"]],
+  ["Hilldale Villa",1,"#986737",["adi-143","adi-140","adi-141","adi-139","adi-142"],"hilldalevilla"]
 ]
+function preview(key){
+  if(key.startsWith('clip-'))return key.replace('clip-','reel-')
+  return /^adi-(9[6-9]|10[01])$/.test(key)?key.replace('adi-','panel-'):key
+}
 const viewer = $('#viewer')
 const clip=document.createElement('video')
 clip.controls=clip.playsInline=true
@@ -112,7 +108,7 @@ function gallery(id,n=0,source){
       clip.poster='thumbs/'+key+'.webp'
       clip.src='work/'+key+'.mp4'
       clip.setAttribute('aria-label',name+' '+(n+1))
-    }else revealWork(img,file(images[n]),name+' · '+categories[category]+' · '+(n+1),images[n].startsWith('obj')?'isolated':'',step)
+    }else revealWork(img,file(images[n]),name+' · '+categories[category]+' · '+(n+1),'',step)
     $('.controls span').textContent=(n+1)+' / '+images.length
   }
   $('.controls').hidden=images.length<2
@@ -136,18 +132,18 @@ function filter(index){
   all('.filters button').forEach((el,i)=>el.setAttribute('aria-pressed',i===index))
   $('.grid').replaceChildren()
   projects.forEach(([name,category,color,images],i)=>{
-    if(index===0?![0,1,2,5].includes(i):index!==5&&index!==category)return
+    if(index===0?![1,3,11,15].includes(i):index!==4&&index!==category)return
     const btn=document.createElement('button')
-    btn.className='cover project'+i
+    btn.className='cover project'+[13,5,4,1,6,17,18,19,20,21,22,10,23,8,2,7][i]
     btn.style.setProperty('--base',color)
     btn.style.setProperty('--delay',($('.grid').childElementCount%4)*65+'ms')
-    const pictures = i===0 ? ['obj16X18','obj16X14'] : images.slice(0,2)
+    const pictures = images.slice(0,2).map(preview)
     btn.innerHTML='<small>'+categories[category]+'</small><strong>'+name+'</strong><span>View project <em>↗</em></span><div>'+
       pictures.map(img=>'<img alt="" src="thumbs/'+img+'.webp'+'">').join('')+'</div>'
     btn.onclick=()=>gallery(i,0,btn)
     $('.grid').append(btn)
   })
-  if(index===2||index===5){
+  if(index===2||index===4){
     all('.designs article').forEach((a,i)=>{
       const b=document.createElement('button')
       b.className='case-art '+(i?'cargo':'facility')
@@ -157,7 +153,7 @@ function filter(index){
       $('.grid').append(b)
     })
   }
-  $('#more').hidden=index===5
+  $('#more').hidden=index===4
 }
 categories.forEach((name,i)=>{
   const button=document.createElement('button')
@@ -165,14 +161,14 @@ categories.forEach((name,i)=>{
   button.onclick=()=>filter(i)
   $('.filters').append(button)
 })
-$('#more').onclick=()=>{filter(5);jump('#projects')}
+$('#more').onclick=()=>{filter(4);jump('#projects')}
 filter(0)
 
 const services=[
   ['Branding & Visual<br>Design','#0624fb','#00d9ff',3],
   ['Website & Mobile<br>UI/UX Design','#26d080','#21bcff',2],
   ['Social Media &<br>Communication','#fd149f','#ff7747',1],
-  ['Packaging &<br>Editorial Design','#ff6200','#ffdc00',4]
+  ['Motion &<br>Video Editing','#ff6200','#ffdc00',4]
 ]
 services.forEach(([name,a,b,category],i)=>{
   const btn=document.createElement('button')
@@ -188,7 +184,7 @@ services.forEach(([name,a,b,category],i)=>{
     <circle cx="120" cy="120" r="108" fill="url(#g${i})"/>
     <clipPath id="c${i}"><circle cx="120" cy="120" r="108"/></clipPath>
     <g fill="none" clip-path="url(#c${i})" stroke="#fff" stroke-opacity=".45" stroke-width="1.1">${rings}</g></svg><i></i></div><p>${name}</p>`
-  btn.onclick=()=>{filter(category);jump('#projects')}
+  btn.onclick=()=>{if(category===4)return jump('#motion');filter(category);jump('#projects')}
   $('.cards').append(btn)
 })
 const figView=$('#fig-view')
