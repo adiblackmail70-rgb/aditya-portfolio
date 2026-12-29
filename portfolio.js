@@ -215,6 +215,8 @@ function setupReels(){
   const screen=document.createElement('video')
   screen.muted=screen.defaultMuted=screen.playsInline=true
   screen.className='now-playing'
+  const meter=$('.runtime i')
+  screen.ontimeupdate=()=>meter.style.transform='scaleX('+(screen.currentTime/screen.duration||0)+')'
   screen.onended=()=>step(1)
   const toggle=$('.auto-switch')
   let enabled=!matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -231,6 +233,7 @@ function setupReels(){
     if(screen.parentElement!==card){
       screen.pause()
       screen.remove()
+      meter.style.transform='scaleX(0)'
       screen.hidden=true
       screen.onplaying=()=>screen.hidden=false
     }
@@ -266,7 +269,7 @@ function setupReels(){
       if(key.startsWith('page'))return
       const btn=document.createElement('button')
       btn.setAttribute('aria-label','Open '+title+' '+(i+1))
-      const poster='thumbs/'+preview(key)+'.webp'
+      const poster=id===8||id===9?'work/store-'+key.slice(4)+'-0.webp':'thumbs/'+preview(key)+'.webp'
       if(id===5){
         const film=document.createElement('video')
         film.muted=film.defaultMuted=film.loop=film.playsInline=true
@@ -274,12 +277,16 @@ function setupReels(){
         film.poster=poster
         films.push(film)
         btn.append(film)
+        const label=document.createElement('small')
+        label.textContent='0'+(i+1)+'   /   '+['00:05','00:06','00:10'][i]
+        btn.append(label)
         observe.observe(film)
       }else btn.innerHTML='<img loading="lazy" alt="" src="'+poster+'">'
       btn.onclick=()=>{
         gallery(id,i,btn)
         if(id===5)clip.play().catch(()=>{})
       }
+      if(id===19)btn.dataset.number='0'+(i+1)
       btn.style.setProperty('--seq',i)
       $(selector).append(btn)
       entrance.observe(btn)
@@ -298,7 +305,7 @@ function setupReels(){
     cards.forEach(({card,tab,label},i)=>{
       const d=(i-current+total+8)%total-8,a=Math.abs(d)
       const limit=innerWidth<700?1:innerWidth<1050?2:3
-      card.style.cssText='--offset:'+d*86+'%;--drop:'+a*6+'%;--tilt:'+d*6+'deg;--size:'+(1-a*.085)+';--alpha:'+(a>limit?0:1-a*.21)+';z-index:'+(9-a)
+      card.style.cssText='--offset:'+d*84+'%;--drop:'+a*4+'%;--tilt:'+d*8+'deg;--size:'+(1-a*.085)+';--alpha:'+(a>limit?0:1)+';--lightness:'+Math.max(.35,1-a*.18)+';z-index:'+(9-a)
       card.inert=a>limit
       card.tabIndex=d?-1:0
       card.setAttribute('aria-label',(d?'Select ':'Play ')+label)

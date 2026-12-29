@@ -7,11 +7,11 @@
 <title>Aditya Sutar · UI/UX & Graphic Designer</title>
 <link rel="preload" href="GoogleSansFlex-full.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="icon" href="icons/figma.svg">
-<link rel="stylesheet" href="style.css?v=29">
+<link rel="stylesheet" href="style.css?v=30">
 <script defer src="lenis.min.js"></script>
-<script defer src="portfolio.js?v=29"></script>
-<script defer src="motion.js?v=29"></script>
-<link rel="stylesheet" href="studio.css?v=29">
+<script defer src="portfolio.js?v=30"></script>
+<script defer src="motion.js?v=30"></script>
+<link rel="stylesheet" href="studio.css?v=30">
 <script defer src="resume.js"></script>
 </head>
 <body>
@@ -56,17 +56,17 @@
     <button id="more" class="pill orange">View All Projects ↗</button>
     <div class="collections">
       <div class="stores">
-        <article><h3>App Store</h3><div id="ios-art"></div></article>
-        <article><h3>Play Store</h3><div id="android-art"></div></article>
+        <article class="platform ios"><h3>App Store</h3><small>04 apps · 32 screens</small><div id="ios-art"></div></article>
+        <article class="platform android"><h3>Play Store</h3><small>02 apps · 17 screens</small><div id="android-art"></div></article>
       </div>
-      <article><h3>Thumbnails</h3><div id="thumbnail-art"></div></article>
-      <article><h3>Logos</h3><div id="logo-art"></div></article>
+      <article class="posters"><h3><small>09 : 16 &nbsp; / &nbsp; Covers</small>Thumb<span>nails</span></h3><div id="thumbnail-art"></div></article>
+      <article class="marks"><h3>Logos</h3><div id="logo-art"></div></article>
       <article><h3>Other Work</h3><div id="other-art"></div></article>
     </div>
   </section>
   <section id="motion" aria-labelledby="motion-title">
     <h2 id="motion-title">Motion<span>✦</span></h2>
-    <div class="reel-stage"></div>
+    <div class="reel-stage"></div><div class="runtime"><i></i></div>
     <div class="reel-nav">
       <button aria-label="Previous video">←</button>
       <div aria-live="polite"><strong></strong><small></small></div>
@@ -74,7 +74,7 @@
     </div>
     <div class="reel-strip" role="group" aria-label="Select a video"></div>
     <button class="auto-switch" aria-pressed="true">Pause previews</button>
-    <article class="collections"><h3>Logo Animations</h3><div id="logo-films"></div></article>
+    <article class="collections shorts"><h3>Logo <span>Animations</span></h3><div id="logo-films"></div></article>
     <dialog id="cinema" data-lenis-prevent aria-label="Motion player">
       <button class="close" aria-label="Close player">×</button>
       <video playsinline controls preload="none"></video>

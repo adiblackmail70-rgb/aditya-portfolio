@@ -315,3 +315,83 @@ body,body *{font-variation-settings:"slnt" -10;font-optical-sizing:none}
 #other-art img{height:75%}
 #other-art strong{font-size:clamp(18px,2.4vw,44px);display:block;margin-top:3%}
 @media(max-width:600px){#other-art{grid-template-columns:1fr}#other-art button{aspect-ratio:1.7}#other-art strong{font-size:24px}}
+
+/* Portfolio showcases */
+.stores{margin-top:clamp(46px,6vw,92px)}
+.collections .platform,.collections .posters,.collections .marks{position:relative;isolation:isolate;overflow:hidden;border-radius:clamp(22px,3vw,54px);padding:clamp(22px,3vw,52px);text-align:left}
+.platform{background:linear-gradient(125deg,#1546fa,#688fff);box-shadow:inset 0 1px 1px #fff6}
+.platform.android{background:linear-gradient(135deg,#b5fba8,#23d4ae);color:#10192b}
+.platform:before{content:"";position:absolute;inset:-50%;z-index:-1;background:repeating-radial-gradient(ellipse at 68% 72%,transparent 0 23px,#fff4 24px,transparent 25px);transform:rotate(-32deg)}
+.platform h3{font-size:clamp(34px,4.5vw,70px);margin:0 0 8px}
+.platform small,.posters small,.shorts small{font:600 11px/1.4 monospace;letter-spacing:.1em;text-transform:uppercase}
+#ios-art,#android-art{margin:clamp(34px,4vw,64px) auto 1vw;gap:5%;align-items:center}
+#android-art{gap:10%}
+.platform button{aspect-ratio:9/16;border-radius:12% / 7%;border:clamp(3px,.38vw,7px) solid #101323;box-shadow:0 0 0 1px #bfc9e8,0 14px 18px #0003;rotate:-6deg;translate:0 4%}
+.platform button:nth-child(even){translate:0 -5%}
+.android button{rotate:6deg}
+.platform button:hover img{transform:none}
+.platform button:is(:hover,:focus-visible){rotate:0deg;translate:0 -9%}
+.collections .posters,.collections .marks{margin-top:clamp(16px,2vw,32px)}
+.collections .posters{display:flex;align-items:center;justify-content:space-around;padding:5% 4%;background:radial-gradient(#ff9528 1px,transparent 1.5px) 0 0/8px 8px,#ffcb45;color:#131320}
+.posters:before{content:"";position:absolute;inset:0;background:#ffeb87;clip-path:polygon(45% 100%,78% 0,94% 0,61% 100%);z-index:-1}
+.posters h3{font-size:min(9.6vw,149px);margin:0;line-height:.84;letter-spacing:-.09em}
+.posters h3 span{display:block;margin-left:18%;color:#ff491e;-webkit-text-stroke:1px #151426;text-shadow:3px 4px #151426}
+.posters small{display:block;margin-bottom:2em;background:#10111e;color:white;width:max-content;padding:6px 12px;rotate:-4deg}
+#thumbnail-art{margin:0;width:44%;gap:8%}
+#thumbnail-art button{border:5px solid #fffdf4;rotate:-6deg;box-shadow:4px 6px #171728}
+#thumbnail-art button+button{rotate:6deg}
+#thumbnail-art button:hover{rotate:0deg;scale:1.04}
+.collections .marks{background:#ece7da;color:var(--ink);text-align:center;padding-bottom:5%}
+.marks h3{font-size:clamp(48px,6.4vw,105px);margin-bottom:.5em}
+.marks h3:before,.marks h3:after{content:'✦';font-size:.48em;color:#ff7019;margin:0 .65em;vertical-align:middle}
+#logo-art{gap:2vw}
+#logo-art button{background:#fffefa;border-radius:50%;padding:14%;box-shadow:0 6px 0 #cac3b3,0 12px 14px #52422118;rotate:-5deg}
+#logo-art button:nth-child(even){border-radius:24%;rotate:5deg}
+#logo-art button:before{content:attr(data-number);position:absolute;inset:4%;border:1px dashed #aba08c;border-radius:inherit;font:10px monospace;color:#786b55;padding-top:4%}
+#logo-art button:hover{rotate:0deg;translate:0 -6%}
+#logo-art img{position:relative}
+#motion{background:radial-gradient(ellipse 59% 29% at 50% 29%,#6932d9 0%,#302062 52%,transparent 99%)}
+#motion h2{font-size:clamp(68px,10vw,164px);line-height:1.1}
+.reel-stage:before{content:"";position:absolute;inset:-6% -20%;background:repeating-radial-gradient(ellipse at center,transparent 0 17px,#b39aff55 18px,transparent 19px);mask-image:radial-gradient(ellipse,#000 30%,transparent 72%);rotate:-9deg;pointer-events:none}
+.reel-stage button[aria-current]{box-shadow:0 0 0 3px #fff,0 14px 38px #0008}
+.runtime{width:min(65%,440px);height:4px;margin:4px auto 24px;background:#ffffff30;border-radius:10px;overflow:hidden}
+.runtime i{background:var(--orange);transform-origin:left;transform:scaleX(0);display:block;height:100%;transition:transform .23s linear}
+.reel-strip button{width:6.25%}
+.reel-strip{border-block:2px dashed #ffffff40;padding:8px 0}
+article.shorts{width:min(90%,1240px);margin-top:5vw;padding:clamp(22px,4vw,66px);background:#212134;border-radius:32px;text-align:left}
+.shorts h3{font-size:clamp(38px,6vw,92px);line-height:1.05}
+.shorts h3 span{color:#bea5ff}
+#logo-films{grid-template-columns:2fr 1fr;align-items:center;gap:14px;padding:0}
+#logo-films button{width:100%;border:1px solid #ffffff32}
+#logo-films button:first-child{grid-row:span 2}
+#logo-films small{position:absolute;left:4%;bottom:6%;color:white;background:#10111edb;padding:4px 8px;border-radius:6px}
+#logo-films button:hover:after{background:white}
+@media(max-width:740px){
+ #ios-art{grid-template-columns:repeat(2,1fr);gap:22px 9%;margin-top:25px}
+ #android-art{margin-top:25px}
+ .platform button,.platform button:nth-child(even){rotate:-4deg;translate:none}
+ .android button{rotate:4deg}
+ .collections .posters{flex-direction:column;gap:26px;padding:26px 0 36px}
+ .posters h3{font-size:12vw}
+ .posters small{margin:0 auto 20px}
+ .posters h3 span{display:inline;margin:0;text-shadow:2px 2px #151426}
+ #thumbnail-art{width:81%}
+ #thumbnail-art button{border-width:3px}
+ #logo-art{row-gap:18px}
+ #logo-art button:before{font-size:7px}
+ .collections .marks{padding:22px 14px 32px}
+ .reel-strip button{width:12.5%}
+ #logo-films{grid-template-columns:1fr;gap:12px}
+ #motion{background:radial-gradient(ellipse 90% 20% at 50% 19%,#5933c8,transparent)}
+}
+@media(prefers-reduced-motion:no-preference){
+ .collections button{transition:transform .65s,opacity .45s,rotate .4s,translate .4s,scale .4s;transition-delay:calc(var(--seq,0)*65ms),calc(var(--seq,0)*65ms),0s,0s,0s}
+ .platform button.waiting{transform:translateY(42%) rotate(12deg)}
+ #logo-art button.waiting{transform:rotate(-50deg) scale(.55)}
+ #thumbnail-art button.waiting{transform:translateX(-40%) rotate(-12deg)}
+ #thumbnail-art button+button.waiting{transform:translateX(40%) rotate(12deg)}
+ #logo-films button.waiting{transform:perspective(700px) rotateX(32deg) translateY(20%)}
+}
+
+.reel-stage button:not([aria-current]) img{filter:brightness(var(--lightness))}
+@media(max-width:360px){.posters h3{font-size:11vw}.platform small,.posters small{font-size:10px}}
